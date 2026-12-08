@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 import '../models/credit_card.dart';
 import '../models/emi.dart';
 import '../utils/formatters.dart';
@@ -194,7 +194,7 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                       const SizedBox(width: 8),
                       Text(
                         'Select First Due Month',
-                        style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                        style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
                       ),
                       const Spacer(),
                       IconButton(
@@ -218,7 +218,7 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                       ),
                       Text(
                         '$tempYear',
-                        style: GoogleFonts.spaceGrotesk(
+                        style: AppFonts.spaceGrotesk(
                           color: const Color(0xFF0078D7),
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -258,7 +258,7 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                           child: Text(
                             Formatters.formatMonthLabel(tempYear, monthNum).split('-').first,
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.spaceGrotesk(
+                            style: AppFonts.spaceGrotesk(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
                               fontSize: 12,
@@ -281,7 +281,7 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                         elevation: 0,
                         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                       ),
-                      child: Text('SELECT MONTH', style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold, fontSize: 14)),
+                      child: Text('SELECT MONTH', style: AppFonts.spaceGrotesk(fontWeight: FontWeight.bold, fontSize: 14)),
                       onPressed: () {
                         Navigator.of(ctx).pop();
                         setState(() {
@@ -373,7 +373,7 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                   const SizedBox(width: 8),
                   Text(
                     widget.initialEmi != null ? 'EDIT EMI' : 'ADD EMI',
-                    style: GoogleFonts.spaceGrotesk(
+                    style: AppFonts.spaceGrotesk(
                       color: Colors.white,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -410,7 +410,7 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                                 children: [
                                   Text(
                                     'TOTAL SCHEDULED OUTFLOW',
-                                    style: GoogleFonts.spaceGrotesk(
+                                    style: AppFonts.spaceGrotesk(
                                       color: Colors.white70,
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
@@ -425,7 +425,7 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                                     ),
                                     child: Text(
                                       _type == EmiType.self ? 'SELF' : 'OTHERS',
-                                      style: GoogleFonts.spaceGrotesk(
+                                      style: AppFonts.spaceGrotesk(
                                         color: const Color(0xFF0078D7),
                                         fontSize: 9,
                                         fontWeight: FontWeight.bold,
@@ -442,7 +442,7 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                                   AnimatedCounterText(
                                     value: totalScheduledOutflow,
                                     delayMs: 180,
-                                    style: GoogleFonts.spaceGrotesk(
+                                    style: AppFonts.spaceGrotesk(
                                       color: Colors.white,
                                       fontSize: 26,
                                       fontWeight: FontWeight.w800,
@@ -450,7 +450,7 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                                   ),
                                   Text(
                                     ' across $_tenureMonths mos',
-                                    style: GoogleFonts.workSans(color: Colors.white70, fontSize: 12),
+                                    style: AppFonts.workSans(color: Colors.white70, fontSize: 12),
                                   ),
                                 ],
                               ),
@@ -461,33 +461,33 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                                   Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text('Principal Sum', style: GoogleFonts.workSans(color: Colors.white70, fontSize: 10)),
+                                      Text('Principal Sum', style: AppFonts.workSans(color: Colors.white70, fontSize: 10)),
                                       AnimatedCounterText(
                                         value: principalSum,
                                         delayMs: 180,
-                                        style: GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                                        style: AppFonts.spaceGrotesk(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
                                       ),
                                     ],
                                   ),
                                   Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text('Total Interest', style: GoogleFonts.workSans(color: Colors.white70, fontSize: 10)),
+                                      Text('Total Interest', style: AppFonts.workSans(color: Colors.white70, fontSize: 10)),
                                       AnimatedCounterText(
                                         value: totalInterest,
                                         delayMs: 180,
-                                        style: GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                                        style: AppFonts.spaceGrotesk(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
                                       ),
                                     ],
                                   ),
                                   Column(
                                     crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
-                                      Text('1st Installment', style: GoogleFonts.workSans(color: Colors.white70, fontSize: 10)),
+                                      Text('1st Installment', style: AppFonts.workSans(color: Colors.white70, fontSize: 10)),
                                       AnimatedCounterText(
                                         value: firstInstallment,
                                         delayMs: 180,
-                                        style: GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                                        style: AppFonts.spaceGrotesk(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
                                       ),
                                     ],
                                   ),
@@ -506,7 +506,7 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Beneficiary Attribution', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
+                            Text('Beneficiary Attribution', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
                             const SizedBox(height: 6),
                             Row(
                               children: [
@@ -526,7 +526,7 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                                           const SizedBox(width: 6),
                                           Text(
                                             'Self (Personal)',
-                                            style: GoogleFonts.spaceGrotesk(
+                                            style: AppFonts.spaceGrotesk(
                                               color: Colors.white,
                                               fontWeight: FontWeight.bold,
                                               fontSize: 13,
@@ -554,7 +554,7 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                                           const SizedBox(width: 6),
                                           Text(
                                             'Others (Peer / Family)',
-                                            style: GoogleFonts.spaceGrotesk(
+                                            style: AppFonts.spaceGrotesk(
                                               color: Colors.white,
                                               fontWeight: FontWeight.bold,
                                               fontSize: 13,
@@ -575,7 +575,7 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                         const SizedBox(height: 10),
                         TextFormField(
                           controller: _beneficiaryController,
-                          style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold),
+                          style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold),
                           decoration: const InputDecoration(
                             labelText: 'Person / Beneficiary Name',
                             hintText: 'e.g. Rahul / Dad / Friend',
@@ -595,7 +595,7 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Linked Credit Card', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
+                            Text('Linked Credit Card', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
                             const SizedBox(height: 6),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
@@ -614,7 +614,7 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                                       value: card,
                                       child: Text(
                                         '${card.bank} ${card.cardName} •••• ${card.last4}',
-                                        style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold),
+                                        style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold),
                                       ),
                                     );
                                   }).toList(),
@@ -636,11 +636,11 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Item / Purpose of Spend', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
+                            Text('Item / Purpose of Spend', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
                             const SizedBox(height: 6),
                             TextFormField(
                               controller: _titleController,
-                              style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold),
+                              style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold),
                               decoration: const InputDecoration(
                                 hintText: "e.g. Sony Bravia 55' OLED TV",
                                 prefixIcon: Icon(Icons.shopping_bag_outlined, color: Color(0xFF0078D7)),
@@ -667,14 +667,14 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('Total Principal Amount', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
+                                  Text('Total Principal Amount', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
                                   const SizedBox(height: 6),
                                   SizedBox(
                                     height: 48,
                                     child: TextFormField(
                                       controller: _principalController,
                                       keyboardType: TextInputType.number,
-                                      style: GoogleFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontSize: 18, fontWeight: FontWeight.bold),
+                                      style: AppFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontSize: 18, fontWeight: FontWeight.bold),
                                       decoration: const InputDecoration(
                                         prefixText: '₹ ',
                                         prefixStyle: TextStyle(color: Color(0xFF0078D7), fontSize: 18, fontWeight: FontWeight.bold),
@@ -699,7 +699,7 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('First Due Month', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
+                                  Text('First Due Month', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
                                   const SizedBox(height: 6),
                                   SizedBox(
                                     height: 48,
@@ -717,7 +717,7 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                                           children: [
                                             Text(
                                               '${_getMonthName(_startMonth)}, $_startYear',
-                                              style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                              style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
                                             ),
                                             const Icon(Icons.calendar_month_outlined, color: Color(0xFF0078D7), size: 16),
                                           ],
@@ -743,8 +743,8 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text('Repayment Tenure Count', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
-                                Text('$_tenureMonths Months', style: GoogleFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontWeight: FontWeight.bold, fontSize: 12)),
+                                Text('Repayment Tenure Count', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
+                                Text('$_tenureMonths Months', style: AppFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontWeight: FontWeight.bold, fontSize: 12)),
                               ],
                             ),
                             const SizedBox(height: 6),
@@ -769,7 +769,7 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                                       child: Text(
                                         '${m}M',
                                         textAlign: TextAlign.center,
-                                        style: GoogleFonts.spaceGrotesk(
+                                        style: AppFonts.spaceGrotesk(
                                           color: Colors.white,
                                           fontWeight: FontWeight.bold,
                                           fontSize: 12,
@@ -801,10 +801,10 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                                 color: const Color(0xFF262626),
                                 child: Row(
                                   children: [
-                                    SizedBox(width: 20, child: Text('#', style: GoogleFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold))),
-                                    SizedBox(width: 70, child: Text('Month', style: GoogleFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold))),
-                                    Expanded(child: Text('EMI Amount (₹)', textAlign: TextAlign.center, style: GoogleFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold))),
-                                    SizedBox(width: 60, child: Text('Status', textAlign: TextAlign.right, style: GoogleFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold))),
+                                    SizedBox(width: 20, child: Text('#', style: AppFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold))),
+                                    SizedBox(width: 70, child: Text('Month', style: AppFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold))),
+                                    Expanded(child: Text('EMI Amount (₹)', textAlign: TextAlign.center, style: AppFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold))),
+                                    SizedBox(width: 60, child: Text('Status', textAlign: TextAlign.right, style: AppFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold))),
                                   ],
                                 ),
                               ),
@@ -826,11 +826,11 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                                       children: [
                                         SizedBox(
                                           width: 20,
-                                          child: Text('${item.installmentNumber}', style: GoogleFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.bold)),
+                                          child: Text('${item.installmentNumber}', style: AppFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.bold)),
                                         ),
                                         SizedBox(
                                           width: 70,
-                                          child: Text(item.monthLabel, style: GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                                          child: Text(item.monthLabel, style: AppFonts.spaceGrotesk(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
                                         ),
                                         Expanded(
                                           child: Padding(
@@ -838,7 +838,7 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                                             child: TextField(
                                               controller: controller,
                                               keyboardType: TextInputType.number,
-                                              style: GoogleFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontWeight: FontWeight.bold, fontSize: 13),
+                                              style: AppFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontWeight: FontWeight.bold, fontSize: 13),
                                               decoration: const InputDecoration(
                                                 prefixText: '₹ ',
                                                 prefixStyle: TextStyle(color: Color(0xFF0078D7), fontWeight: FontWeight.bold, fontSize: 13),
@@ -868,7 +868,7 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                                               child: Text(
                                                 item.isPaid ? 'PAID' : 'DUE',
                                                 textAlign: TextAlign.center,
-                                                style: GoogleFonts.spaceGrotesk(
+                                                style: AppFonts.spaceGrotesk(
                                                   color: item.isPaid ? const Color(0xFF008A00) : const Color(0xFFF09609),
                                                   fontSize: 9,
                                                   fontWeight: FontWeight.bold,
@@ -906,7 +906,7 @@ class _AddEmiScreenState extends State<AddEmiScreen> {
                             icon: const Icon(Icons.check_rounded, size: 18),
                             label: Text(
                               widget.initialEmi != null ? 'UPDATE EMI SCHEDULE' : 'SAVE EMI SCHEDULE',
-                              style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold, fontSize: 14, letterSpacing: 0.8),
+                              style: AppFonts.spaceGrotesk(fontWeight: FontWeight.bold, fontSize: 14, letterSpacing: 0.8),
                             ),
                           ),
                         ),

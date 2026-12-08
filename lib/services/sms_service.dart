@@ -35,30 +35,50 @@ class SmsService {
     return await Permission.sms.isGranted;
   }
 
-  /// Reads SMS inbox and returns parsed card transactions for registered cards
+  /// Reads SMS inbox and returns parsed card transactions for registered cards.
+  ///
+  /// When [requestPermissionIfNeeded] is false (background auto-sync) the user is never
+  /// prompted; the scan is silently skipped if permission hasn't been granted.
   static Future<List<ParsedSmsTransaction>> fetchAndParseSms(
     List<CreditCard> cards, {
     DateTime? referenceDate,
+    bool requestPermissionIfNeeded = true,
   }) async {
     if (cards.isEmpty) return [];
 
     try {
       final bool granted = await hasPermission();
       if (!granted) {
+        if (!requestPermissionIfNeeded) return [];
         final ok = await requestPermission();
         if (!ok) return [];
       }
 
-      final List<dynamic>? rawList = await _channel.invokeMethod('getSmsMessages');
+      final now = referenceDate ?? DateTime.now();
+
+      // Compute each card's active cycle once, and only ask the platform for messages
+      // newer than the earliest active cycle start (minus a day of slack).
+      final cycles = <String, BillingCycle>{
+        for (final card in cards) card.id: CycleCalculator.getBillingCycle(card, referenceDate: now),
+      };
+      final earliestStart = cycles.values
+          .map((c) => c.startDate)
+          .reduce((a, b) => a.isBefore(b) ? a : b)
+          .subtract(const Duration(days: 1));
+
+      final List<dynamic>? rawList = await _channel.invokeMethod<List<dynamic>>(
+        'getSmsMessages',
+        {'sinceMillis': earliestStart.millisecondsSinceEpoch},
+      );
       if (rawList == null || rawList.isEmpty) return [];
 
       final List<ParsedSmsTransaction> results = [];
-      final now = referenceDate ?? DateTime.now();
 
       for (final item in rawList) {
         if (item is! Map) continue;
         final String body = (item['body'] ?? '').toString();
-        final int timestamp = (item['date'] ?? 0) as int;
+        final rawDate = item['date'];
+        final int timestamp = rawDate is int ? rawDate : 0;
         final DateTime smsDate = timestamp > 0
             ? DateTime.fromMillisecondsSinceEpoch(timestamp)
             : now;
@@ -66,33 +86,37 @@ class SmsService {
         // Check if message is an actual spend/debit transaction
         if (!isSpendMessage(body)) continue;
 
+        // Amount/merchant/date only depend on the body, so parse lazily once per message.
+        DateTime? txDate;
+        double? amount;
+        bool parsed = false;
+
         // Try to match with any registered card
         for (final card in cards) {
-          if (messageMatchesCard(body, card)) {
-            final cycle = CycleCalculator.getBillingCycle(card, referenceDate: now);
+          if (!messageMatchesCard(body, card)) continue;
 
-            // Parse explicit transaction date from SMS text or fallback to SMS timestamp
-            final txDate = extractTransactionDate(body, referenceDate: now) ?? smsDate;
+          if (!parsed) {
+            txDate = extractTransactionDate(body, referenceDate: now) ?? smsDate;
+            amount = extractAmount(body);
+            parsed = true;
+          }
 
-            // STRICT CYCLE FILTER: Ignore any SMS/RCS message outside the active billing cycle for this card
-            if (!cycle.containsDate(txDate)) {
-              continue;
-            }
+          final DateTime date = txDate!;
+          final double? value = amount;
 
-            final double? amount = extractAmount(body);
-            if (amount != null && amount > 0) {
-              final String merchant = extractMerchant(body);
-              results.add(ParsedSmsTransaction(
-                cardLast4: card.last4,
-                amount: amount,
-                merchant: merchant,
-                date: txDate,
-                rawBody: body,
-                matchedCardId: card.id,
-              ));
+          // STRICT CYCLE FILTER: Ignore any SMS/RCS message outside the active billing cycle for this card
+          if (!cycles[card.id]!.containsDate(date)) continue;
 
-              break; // Matched this card
-            }
+          if (value != null && value > 0) {
+            results.add(ParsedSmsTransaction(
+              cardLast4: card.last4,
+              amount: value,
+              merchant: extractMerchant(body),
+              date: date,
+              rawBody: body,
+              matchedCardId: card.id,
+            ));
+            break; // Matched this card
           }
         }
       }
@@ -103,94 +127,112 @@ class SmsService {
     }
   }
 
+  static const List<String> _excludeTerms = [
+    'declined',
+    'decline',
+    'txn declined',
+    'transaction declined',
+    'failed',
+    'txn failed',
+    'transaction failed',
+    'unsuccessful',
+    'converted into emi',
+    'converted to emi',
+    'converted into an emi',
+    'converted to an emi',
+    'converted emi',
+    'converted to merchant emi',
+    'convert to emi',
+    'conversion to emi',
+    'otp',
+    'one time password',
+    'verification code',
+    'secret code',
+    'do not share',
+    'code is',
+    'use code',
+    'statement',
+    'total amt due',
+    'total amount due',
+    'min amt due',
+    'minimum amount due',
+    'due date',
+    'e-statement',
+    'bill generated',
+    'bill date',
+    'pay bill',
+    'total due',
+    'bill of rs',
+    'payment received',
+    'thank you for payment',
+    'thank you for paying',
+    'credited to your',
+    'refund',
+    'cashback',
+    'autopay',
+    'credit limit',
+    'limit increased',
+    'limit revised',
+    'reward points',
+    'offer',
+    'apply now',
+    // Promotional & Marketing offer exclusions
+    'get rs',
+    'get inr',
+    'voucher',
+    'e-voucher',
+    'gift card',
+    'coupon',
+    'promo',
+    'promotion',
+    'special offer',
+    'exclusive offer',
+    'limited offer',
+    'by doing',
+    'min. rs',
+    'minimum spend',
+    'minimum purchase',
+    't&c',
+    't&c:',
+    'terms and conditions',
+    'terms & conditions',
+    'eligible',
+    'eligibility',
+    'congratulations',
+    'congrats',
+    'win rs',
+    'earn rs',
+    'earn up to',
+    'discount',
+    'flat rs',
+    'save up to',
+    'bit.ly',
+    'acl.cc',
+    'tinyurl',
+  ];
+
+  static const List<String> _spendVerbs = [
+    'spent',
+    'debited',
+    'transacted',
+    'transaction',
+    'txn',
+    'paid',
+    'purchase',
+    'used',
+    'swiped',
+    'vpa',
+    'charges',
+    'sbi card',
+    'sbi credit card',
+    'using',
+  ];
+
   /// Returns true if body contains non-spend keywords like OTPs, statements, bill dues, offers, vouchers
   static bool isNonSpendMessage(String body) {
     final lower = body.toLowerCase();
-    final excludeTerms = [
-      'declined',
-      'decline',
-      'txn declined',
-      'transaction declined',
-      'failed',
-      'txn failed',
-      'transaction failed',
-      'unsuccessful',
-      'converted into emi',
-      'converted to emi',
-      'converted into an emi',
-      'converted to an emi',
-      'converted emi',
-      'converted to merchant emi',
-      'convert to emi',
-      'conversion to emi',
-      'otp',
-      'one time password',
-      'verification code',
-      'secret code',
-      'do not share',
-      'code is',
-      'use code',
-      'statement',
-      'total amt due',
-      'total amount due',
-      'min amt due',
-      'minimum amount due',
-      'due date',
-      'e-statement',
-      'bill generated',
-      'bill date',
-      'pay bill',
-      'total due',
-      'bill of rs',
-      'payment received',
-      'thank you for payment',
-      'thank you for paying',
-      'credited to your',
-      'refund',
-      'cashback',
-      'autopay',
-      'credit limit',
-      'limit increased',
-      'limit revised',
-      'reward points',
-      'offer',
-      'apply now',
-      // Promotional & Marketing offer exclusions
-      'get rs',
-      'get inr',
-      'voucher',
-      'e-voucher',
-      'gift card',
-      'coupon',
-      'promo',
-      'promotion',
-      'special offer',
-      'exclusive offer',
-      'limited offer',
-      'by doing',
-      'min. rs',
-      'minimum spend',
-      'minimum purchase',
-      't&c',
-      't&c:',
-      'terms and conditions',
-      'terms & conditions',
-      'eligible',
-      'eligibility',
-      'congratulations',
-      'congrats',
-      'win rs',
-      'earn rs',
-      'earn up to',
-      'discount',
-      'flat rs',
-      'save up to',
-      'bit.ly',
-      'acl.cc',
-      'tinyurl',
-    ];
 
-    for (final term in excludeTerms) {
+    for (final term in _excludeTerms) {
       if (lower.contains(term)) return true;
     }
     return false;
@@ -204,24 +246,8 @@ class SmsService {
     if (isNonSpendMessage(lower)) return false;
 
     // Must contain an explicit spend / debit action verb or pattern
-    final spendVerbs = [
-      'spent',
-      'debited',
-      'transacted',
-      'transaction',
-      'txn',
-      'paid',
-      'purchase',
-      'used',
-      'swiped',
-      'vpa',
-      'charges',
-      'sbi card',
-      'sbi credit card',
-      'using',
-    ];
 
-    for (final verb in spendVerbs) {
+    for (final verb in _spendVerbs) {
       if (lower.contains(verb)) return true;
     }
 
@@ -247,12 +273,35 @@ class SmsService {
     return false;
   }
 
+  // Pre-compiled patterns (compiled once instead of on every message).
+  static final RegExp _isoDateRe = RegExp(r'\b(20\d{2})[\s\-/.](\d{1,2})[\s\-/.](\d{1,2})\b');
+  static final RegExp _textMonthDateRe = RegExp(r'\b(\d{1,2})[\s\-/.]([A-Za-z]{3})[\s\-/.](\d{2,4})\b', caseSensitive: false);
+  static final RegExp _dmyDateRe = RegExp(r'\b(\d{1,2})[\s\-/.](\d{1,2})[\s\-/.](\d{2,4})\b');
+  static final RegExp _atMerchantRe = RegExp(
+      r'\bat\s+([A-Za-z0-9\s.\-*&@]+?)(?=\s+on|\s+at|\s+ref|\s+avail|\s+lmt|\.|$|val|\n|\r)',
+      caseSensitive: false,
+    );
+  static final RegExp _iciciMerchantRe = RegExp(
+      r'\bon\s+\d{1,2}[\s\-/.](([A-Za-z]{3})|(\d{1,2}))[\s\-/.]\d{2,4}\s+on\s+([A-Za-z0-9\s.\-*&]+?)(?=\.|\s+avl|\s+avail|$|if)',
+      caseSensitive: false,
+    );
+  static final RegExp _lineSplitRe = RegExp(r'\r?\n');
+  static final RegExp _lineDateRe = RegExp(r'^\d{2}[-/.]\d{2}[-/.]\d{2}');
+  static final RegExp _forMerchantRe = RegExp(
+      r'\b(?:for|to)\s+([A-Za-z0-9\s.\-*&]+?)(?=\s+on|\s+ref|\s+avail|\s+lmt|\.|$|\n|\r)',
+      caseSensitive: false,
+    );
+  static final RegExp _onMerchantRe = RegExp(
+      r'\bon\s+([A-Za-z0-9\s.\-*&@]+?)(?=\s+at|\s+ref|\s+avail|\s+lmt|\.|$|\n|\r)',
+      caseSensitive: false,
+    );
+
   static DateTime? extractTransactionDate(String body, {DateTime? referenceDate}) {
     DateTime? dt;
     final currentYear = (referenceDate ?? DateTime.now()).year;
 
     // 1. ISO Format: "2026-08-15" or "2026/08/15"
-    final isoMatch = RegExp(r'\b(20\d{2})[\s\-/.](\d{1,2})[\s\-/.](\d{1,2})\b').firstMatch(body);
+    final isoMatch = _isoDateRe.firstMatch(body);
     if (isoMatch != null) {
       final y = int.tryParse(isoMatch.group(1)!);
       final m = int.tryParse(isoMatch.group(2)!);
@@ -264,7 +313,7 @@ class SmsService {
 
     if (dt == null) {
       // 2. Text Month: "15 Sep 24", "15-Sep-2026", "15/Sep/26", "15.Sep.24"
-      final textMonthMatch = RegExp(r'\b(\d{1,2})[\s\-/.]([A-Za-z]{3})[\s\-/.](\d{2,4})\b', caseSensitive: false).firstMatch(body);
+      final textMonthMatch = _textMonthDateRe.firstMatch(body);
       if (textMonthMatch != null) {
         final d = int.tryParse(textMonthMatch.group(1)!);
         final monthStr = textMonthMatch.group(2)!.toLowerCase();
@@ -284,7 +333,7 @@ class SmsService {
 
     if (dt == null) {
       // 3. Numeric DMY: "17-09-26", "05/08/26", "10/09/26", "15.09.2024"
-      final dmyMatch = RegExp(r'\b(\d{1,2})[\s\-/.](\d{1,2})[\s\-/.](\d{2,4})\b').firstMatch(body);
+      final dmyMatch = _dmyDateRe.firstMatch(body);
       if (dmyMatch != null) {
         final d = int.tryParse(dmyMatch.group(1)!);
         final m = int.tryParse(dmyMatch.group(2)!);
@@ -304,23 +353,24 @@ class SmsService {
     return dt;
   }
 
-  static double? extractAmount(String body) {
-    final regExps = [
-      // "Spent Rs 43423.82" or "Spent INR 117" or "Spent Rs. 43423.82"
-      RegExp(r'spent\s*(?:rs\.?|inr)?\s*([0-9,]+(?:\.[0-9]{1,2})?)', caseSensitive: false),
-      // "Rs 43423.82 spent" or "Rs. 111.23 spent" or "INR 899.00 spent"
-      RegExp(r'(?:rs\.?|inr)\s*([0-9,]+(?:\.[0-9]{1,2})?)\s*(?:spent|debited|transacted|used)', caseSensitive: false),
-      // "Txn Rs.550.00" or "Txn INR 500" or "Transaction of Rs. 269.00"
-      RegExp(r'(?:txn|txn\.|transaction)\s*(?:of)?\s*(?:rs\.?|inr)?\s*([0-9,]+(?:\.[0-9]{1,2})?)', caseSensitive: false),
-      // "for Rs 269.00" or "for Rs. 269.00" or "for INR 269"
-      RegExp(r'for\s*(?:rs\.?|inr)\s*([0-9,]+(?:\.[0-9]{1,2})?)', caseSensitive: false),
-      // "debited by/for Rs. 1,950.00"
-      RegExp(r'debited\s*(?:by|for)?\s*(?:rs\.?|inr)?\s*([0-9,]+(?:\.[0-9]{1,2})?)', caseSensitive: false),
-      // Universal fallback for Rs / INR amount: "Rs 43,423.82" or "INR 43,423.82"
-      RegExp(r'(?:rs\.?|inr)\s*([0-9,]+(?:\.[0-9]{1,2})?)', caseSensitive: false),
-    ];
+  static final List<RegExp> _amountRegExps = [
+    // "Spent Rs 43423.82" or "Spent INR 117" or "Spent Rs. 43423.82"
+    RegExp(r'spent\s*(?:rs\.?|inr)?\s*([0-9,]+(?:\.[0-9]{1,2})?)', caseSensitive: false),
+    // "Rs 43423.82 spent" or "Rs. 111.23 spent" or "INR 899.00 spent"
+    RegExp(r'(?:rs\.?|inr)\s*([0-9,]+(?:\.[0-9]{1,2})?)\s*(?:spent|debited|transacted|used)', caseSensitive: false),
+    // "Txn Rs.550.00" or "Txn INR 500" or "Transaction of Rs. 269.00"
+    RegExp(r'(?:txn|txn\.|transaction)\s*(?:of)?\s*(?:rs\.?|inr)?\s*([0-9,]+(?:\.[0-9]{1,2})?)', caseSensitive: false),
+    // "for Rs 269.00" or "for Rs. 269.00" or "for INR 269"
+    RegExp(r'for\s*(?:rs\.?|inr)\s*([0-9,]+(?:\.[0-9]{1,2})?)', caseSensitive: false),
+    // "debited by/for Rs. 1,950.00"
+    RegExp(r'debited\s*(?:by|for)?\s*(?:rs\.?|inr)?\s*([0-9,]+(?:\.[0-9]{1,2})?)', caseSensitive: false),
+    // Universal fallback for Rs / INR amount: "Rs 43,423.82" or "INR 43,423.82"
+    RegExp(r'(?:rs\.?|inr)\s*([0-9,]+(?:\.[0-9]{1,2})?)', caseSensitive: false),
+  ];
 
-    for (final regex in regExps) {
+  static double? extractAmount(String body) {
+
+    for (final regex in _amountRegExps) {
       final match = regex.firstMatch(body);
       if (match != null) {
         final rawStr = match.group(1)?.replaceAll(',', '') ?? '';
@@ -333,10 +383,7 @@ class SmsService {
 
   static String extractMerchant(String body) {
     // 1. "at [MERCHANT]" (e.g. "at Flipkart", "at KIMSKOLLAM", "at QRS7501084", "at 79670663030705@cnrb")
-    final atMatch = RegExp(
-      r'\bat\s+([A-Za-z0-9\s.\-*&@]+?)(?=\s+on|\s+at|\s+ref|\s+avail|\s+lmt|\.|\$|val|\n|\r)',
-      caseSensitive: false,
-    ).firstMatch(body);
+    final atMatch = _atMerchantRe.firstMatch(body);
     if (atMatch != null) {
       final name = atMatch.group(1)?.trim() ?? '';
       if (name.length >= 2 && !name.toLowerCase().startsWith('card') && !name.toLowerCase().startsWith('the')) {
@@ -345,17 +392,14 @@ class SmsService {
     }
 
     // 2. ICICI style: "on [DATE] on [MERCHANT]. Avl Limit:"
-    final iciciMatch = RegExp(
-      r'\bon\s+\d{1,2}[\s\-/.](([A-Za-z]{3})|(\d{1,2}))[\s\-/.]\d{2,4}\s+on\s+([A-Za-z0-9\s.\-*&]+?)(?=\.|\s+avl|\s+avail|\$|if)',
-      caseSensitive: false,
-    ).firstMatch(body);
+    final iciciMatch = _iciciMerchantRe.firstMatch(body);
     if (iciciMatch != null) {
       final name = iciciMatch.group(4)?.trim() ?? iciciMatch.group(1)?.trim() ?? '';
       if (name.length >= 2) return name;
     }
 
     // 3. Multi-line extraction (e.g. Axis Bank)
-    final lines = body.split(RegExp(r'\r?\n')).map((l) => l.trim()).toList();
+    final lines = body.split(_lineSplitRe).map((l) => l.trim()).toList();
     for (final line in lines) {
       if (line.isEmpty) continue;
       final lLower = line.toLowerCase();
@@ -366,7 +410,7 @@ class SmsService {
           lLower.contains('not you') ||
           lLower.contains('block') ||
           lLower.contains('0002') ||
-          RegExp(r'^\d{2}[-/.]\d{2}[-/.]\d{2}').hasMatch(lLower)) {
+          _lineDateRe.hasMatch(lLower)) {
         continue;
       }
       if (line.length >= 2 && line.length <= 35) {
@@ -375,10 +419,7 @@ class SmsService {
     }
 
     // 4. "for [MERCHANT]" or "to [MERCHANT]"
-    final forMatch = RegExp(
-      r'\b(?:for|to)\s+([A-Za-z0-9\s.\-*&]+?)(?=\s+on|\s+ref|\s+avail|\s+lmt|\.|\$|\n|\r)',
-      caseSensitive: false,
-    ).firstMatch(body);
+    final forMatch = _forMerchantRe.firstMatch(body);
     if (forMatch != null) {
       final name = forMatch.group(1)?.trim() ?? '';
       if (name.length >= 2 && !name.toLowerCase().startsWith('rs') && !name.toLowerCase().startsWith('inr') && !name.toLowerCase().startsWith('a transaction')) {
@@ -387,10 +428,7 @@ class SmsService {
     }
 
     // 5. Fallback: "On [MERCHANT]" (ignoring "On [Bank/Card]")
-    final onMatch = RegExp(
-      r'\bon\s+([A-Za-z0-9\s.\-*&@]+?)(?=\s+at|\s+ref|\s+avail|\s+lmt|\.|\$|\n|\r)',
-      caseSensitive: false,
-    ).firstMatch(body);
+    final onMatch = _onMerchantRe.firstMatch(body);
     if (onMatch != null) {
       final name = onMatch.group(1)?.trim() ?? '';
       final lowerName = name.toLowerCase();

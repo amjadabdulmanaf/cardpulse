@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../models/credit_card.dart';
 import '../models/emi.dart';
@@ -97,13 +97,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 10),
             Text(
               'FLUSH TRANSACTION CACHE?',
-              style: GoogleFonts.spaceGrotesk(color: const Color(0xFFF09609), fontSize: 16, fontWeight: FontWeight.bold),
+              style: AppFonts.spaceGrotesk(color: const Color(0xFFF09609), fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
             Text(
               'Are you sure you want to clear the parsed SMS transaction cache? Raw SMS messages can be re-scanned at any time.',
               textAlign: TextAlign.center,
-              style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12),
+              style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12),
             ),
             const SizedBox(height: 20),
             Row(
@@ -114,7 +114,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       side: const BorderSide(color: Color(0xFF2D2D2D)),
                       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                     ),
-                    child: Text('Cancel', style: GoogleFonts.spaceGrotesk(color: Colors.white)),
+                    child: Text('Cancel', style: AppFonts.spaceGrotesk(color: Colors.white)),
                     onPressed: () => Navigator.of(ctx).pop(),
                   ),
                 ),
@@ -125,7 +125,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       backgroundColor: const Color(0xFFF09609),
                       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                     ),
-                    child: Text('Flush Cache', style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold, color: Colors.black)),
+                    child: Text('Flush Cache', style: AppFonts.spaceGrotesk(fontWeight: FontWeight.bold, color: Colors.black)),
                     onPressed: () {
                       Navigator.of(ctx).pop();
                       _handleFlushCache();
@@ -146,7 +146,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Transaction cache cleared successfully.', style: GoogleFonts.spaceGrotesk()),
+          content: Text('Transaction cache cleared successfully.', style: AppFonts.spaceGrotesk()),
           backgroundColor: const Color(0xFF008A00),
         ),
       );
@@ -159,7 +159,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('All local app data cleared.', style: GoogleFonts.spaceGrotesk()),
+          content: Text('All local app data cleared.', style: AppFonts.spaceGrotesk()),
           backgroundColor: const Color(0xFFB91C1C),
         ),
       );
@@ -188,9 +188,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('EXPORT BACKUP PAYLOAD', style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+              Text('EXPORT BACKUP PAYLOAD', style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
               const SizedBox(height: 10),
-              Text('Copy or save this encrypted JSON payload locally:', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12)),
+              Text('Copy or save this encrypted JSON payload locally:', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12)),
               const SizedBox(height: 12),
               Container(
                 constraints: const BoxConstraints(maxHeight: 180),
@@ -202,7 +202,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: SingleChildScrollView(
                   child: SelectableText(
                     jsonStr,
-                    style: GoogleFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontSize: 11),
+                    style: AppFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontSize: 11),
                   ),
                 ),
               ),
@@ -218,12 +218,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                   ),
                   icon: const Icon(Icons.copy, size: 16),
-                  label: Text('COPY BACKUP PAYLOAD', style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold)),
+                  label: Text('COPY BACKUP PAYLOAD', style: AppFonts.spaceGrotesk(fontWeight: FontWeight.bold)),
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: jsonStr));
                     Navigator.of(ctx).pop();
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Backup payload copied to clipboard!', style: GoogleFonts.spaceGrotesk()), backgroundColor: const Color(0xFF008A00)),
+                      SnackBar(content: Text('Backup payload copied to clipboard!', style: AppFonts.spaceGrotesk()), backgroundColor: const Color(0xFF008A00)),
                     );
                   },
                 ),
@@ -256,14 +256,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('RESTORE FROM BACKUP', style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+            Text('RESTORE FROM BACKUP', style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
             const SizedBox(height: 10),
-            Text('Paste your JSON backup payload below:', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12)),
+            Text('Paste your JSON backup payload below:', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12)),
             const SizedBox(height: 12),
             TextField(
               controller: controller,
               maxLines: 4,
-              style: GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 12),
+              style: AppFonts.spaceGrotesk(color: Colors.white, fontSize: 12),
               decoration: const InputDecoration(
                 hintText: 'Paste backup JSON here...',
                 hintStyle: TextStyle(color: Color(0xFFA0A0A0)),
@@ -284,7 +284,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                 ),
                 icon: const Icon(Icons.upload_outlined, size: 16),
-                label: Text('RESTORE DATA NOW', style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold)),
+                label: Text('RESTORE DATA NOW', style: AppFonts.spaceGrotesk(fontWeight: FontWeight.bold)),
                 onPressed: () async {
                   final text = controller.text.trim();
                   if (text.isNotEmpty) {
@@ -294,13 +294,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       if (ctx.mounted) Navigator.of(ctx).pop();
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Data restored successfully!', style: GoogleFonts.spaceGrotesk()), backgroundColor: const Color(0xFF008A00)),
+                          SnackBar(content: Text('Data restored successfully!', style: AppFonts.spaceGrotesk()), backgroundColor: const Color(0xFF008A00)),
                         );
                       }
                     } else {
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Invalid backup JSON payload.', style: GoogleFonts.spaceGrotesk()), backgroundColor: const Color(0xFFB91C1C)),
+                          SnackBar(content: Text('Invalid backup JSON payload.', style: AppFonts.spaceGrotesk()), backgroundColor: const Color(0xFFB91C1C)),
                         );
                       }
                     }
@@ -311,24 +311,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ],
         ),
       ),
-    );
+    ).whenComplete(() {
+      // Dispose after the sheet's exit animation finishes.
+      Future.delayed(const Duration(milliseconds: 400), controller.dispose);
+    });
   }
 
   Future<void> _handleExportCsv() async {
     final txs = await widget.storageService.getTransactions();
     final emis = await widget.storageService.getEmis();
 
+    // RFC 4180: double any embedded quotes so merchant names like `"ABC" STORE` don't break columns.
+    String q(String v) => v.replaceAll('"', '""');
+
     final buffer = StringBuffer();
     buffer.writeln('Type,Title,Amount,Date,Category,Attribution');
 
     for (final tx in txs) {
       final attr = tx.isOthersSpend ? 'Others (${tx.personName ?? "Peer"})' : 'Self';
-      buffer.writeln('Regular Spend,"${tx.title}",${tx.amount},"${Formatters.formatDate(tx.date)}","${tx.category}","$attr"');
+      buffer.writeln('Regular Spend,"${q(tx.title)}",${tx.amount},"${Formatters.formatDate(tx.date)}","${q(tx.category)}","${q(attr)}"');
     }
 
     for (final emi in emis) {
       final attr = emi.type == EmiType.self ? 'Self' : 'Others (${emi.beneficiaryName ?? "Peer"})';
-      buffer.writeln('EMI,"${emi.title}",${emi.totalAmount},"","EMI","$attr"');
+      buffer.writeln('EMI,"${q(emi.title)}",${emi.totalAmount},"","EMI","${q(attr)}"');
     }
 
     final csvStr = buffer.toString();
@@ -337,7 +343,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       Clipboard.setData(ClipboardData(text: csvStr));
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Statement CSV copied to clipboard!', style: GoogleFonts.spaceGrotesk()),
+          content: Text('Statement CSV copied to clipboard!', style: AppFonts.spaceGrotesk()),
           backgroundColor: const Color(0xFF008A00),
         ),
       );
@@ -375,7 +381,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(width: 8),
                   Text(
                     'Settings',
-                    style: GoogleFonts.spaceGrotesk(
+                    style: AppFonts.spaceGrotesk(
                       color: Colors.white,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -440,7 +446,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               children: [
                                 Text(
                                   'Settings & Preferences',
-                                  style: GoogleFonts.spaceGrotesk(
+                                  style: AppFonts.spaceGrotesk(
                                     color: Colors.white,
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
@@ -449,7 +455,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 const SizedBox(height: 2),
                                 Text(
                                   'App preferences & SMS parsing engine',
-                                  style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11),
+                                  style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11),
                                 ),
                               ],
                             ),
@@ -482,7 +488,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           children: [
                             Text(
                               'SMS PARSING ENGINE',
-                              style: GoogleFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+                              style: AppFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.8),
                             ),
                             const SizedBox(height: 12),
                             Row(
@@ -493,8 +499,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text('Auto-read Bank SMS', style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
-                                      Text('Instant local regex capture from inbox', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11)),
+                                      Text('Auto-read Bank SMS', style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+                                      Text('Instant local regex capture from inbox', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11)),
                                     ],
                                   ),
                                 ),
@@ -529,7 +535,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                                 ),
                                 icon: const Icon(Icons.sync, size: 16),
-                                label: Text('SCAN PAST 30 DAYS', style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold, fontSize: 11)),
+                                label: Text('SCAN PAST 30 DAYS', style: AppFonts.spaceGrotesk(fontWeight: FontWeight.bold, fontSize: 11)),
                               ),
                             ),
                           ],
@@ -556,9 +562,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               children: [
                                 Text(
                                   'CYCLE & SPEND THRESHOLDS',
-                                  style: GoogleFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+                                  style: AppFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.8),
                                 ),
-                                Text('Active Guardrails', style: GoogleFonts.spaceGrotesk(color: const Color(0xFFF09609), fontSize: 10, fontWeight: FontWeight.bold)),
+                                Text('Active Guardrails', style: AppFonts.spaceGrotesk(color: const Color(0xFFF09609), fontSize: 10, fontWeight: FontWeight.bold)),
                               ],
                             ),
                             const SizedBox(height: 12),
@@ -568,8 +574,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text('Cycle Limit Alert Threshold', style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
-                                      Text('Triggers notification when limit is close', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11)),
+                                      Text('Cycle Limit Alert Threshold', style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                                      Text('Triggers notification when limit is close', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11)),
                                     ],
                                   ),
                                 ),
@@ -579,7 +585,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     color: Color(0x26F09609),
                                     borderRadius: BorderRadius.zero,
                                   ),
-                                  child: Text('${_alertThreshold.toInt()}%', style: GoogleFonts.spaceGrotesk(color: const Color(0xFFF09609), fontSize: 11, fontWeight: FontWeight.bold)),
+                                  child: Text('${_alertThreshold.toInt()}%', style: AppFonts.spaceGrotesk(color: const Color(0xFFF09609), fontSize: 11, fontWeight: FontWeight.bold)),
                                 ),
                               ],
                             ),
@@ -602,8 +608,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text('Cycle Reset Alert', style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
-                                      Text('Notify on statement generation & billing rollover', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11)),
+                                      Text('Cycle Reset Alert', style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                                      Text('Notify on statement generation & billing rollover', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11)),
                                     ],
                                   ),
                                 ),
@@ -637,7 +643,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           children: [
                             Text(
                               'DATA VAULT & EXPORT',
-                              style: GoogleFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+                              style: AppFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.8),
                             ),
                             const SizedBox(height: 12),
                             SizedBox(
@@ -652,7 +658,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                                 ),
                                 icon: const Icon(Icons.sync, size: 16, color: Color(0xFF0078D7)),
-                                label: Text('EXPORT BACKUP PAYLOAD', style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold, fontSize: 11)),
+                                label: Text('EXPORT BACKUP PAYLOAD', style: AppFonts.spaceGrotesk(fontWeight: FontWeight.bold, fontSize: 11)),
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -668,7 +674,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                                 ),
                                 icon: const Icon(Icons.upload_outlined, size: 16, color: Color(0xFFF09609)),
-                                label: Text('RESTORE FROM BACKUP PAYLOAD', style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold, fontSize: 11)),
+                                label: Text('RESTORE FROM BACKUP PAYLOAD', style: AppFonts.spaceGrotesk(fontWeight: FontWeight.bold, fontSize: 11)),
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -684,7 +690,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                                 ),
                                 icon: const Icon(Icons.table_chart_outlined, size: 16, color: Color(0xFF008A00)),
-                                label: Text('EXPORT STATEMENT CSV FOR SPREADSHEET', style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold, fontSize: 11)),
+                                label: Text('EXPORT STATEMENT CSV FOR SPREADSHEET', style: AppFonts.spaceGrotesk(fontWeight: FontWeight.bold, fontSize: 11)),
                               ),
                             ),
                           ],
@@ -711,7 +717,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               children: [
                                 Text(
                                   'RESET & PURGE',
-                                  style: GoogleFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+                                  style: AppFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.8),
                                 ),
                                 const Icon(Icons.warning_amber_rounded, color: Color(0xFFB91C1C), size: 16),
                               ],
@@ -723,8 +729,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text('Clear Transaction Cache', style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
-                                      Text('Wipe parsed SMS data (re-parsable at any time)', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11)),
+                                      Text('Clear Transaction Cache', style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                                      Text('Wipe parsed SMS data (re-parsable at any time)', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11)),
                                     ],
                                   ),
                                 ),
@@ -739,7 +745,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       elevation: 0,
                                       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                                     ),
-                                    child: Text('FLUSH CACHE', style: GoogleFonts.spaceGrotesk(fontSize: 10, fontWeight: FontWeight.bold)),
+                                    child: Text('FLUSH CACHE', style: AppFonts.spaceGrotesk(fontSize: 10, fontWeight: FontWeight.bold)),
                                   ),
                                 ),
                               ],
@@ -767,9 +773,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       child: Column(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Text('PURGE VAULT & ALL DATA?', style: GoogleFonts.spaceGrotesk(color: const Color(0xFFB91C1C), fontSize: 16, fontWeight: FontWeight.bold)),
+                                          Text('PURGE VAULT & ALL DATA?', style: AppFonts.spaceGrotesk(color: const Color(0xFFB91C1C), fontSize: 16, fontWeight: FontWeight.bold)),
                                           const SizedBox(height: 10),
-                                          Text('Are you sure you want to purge all local cards, transactions, and EMI data? This cannot be undone.', textAlign: TextAlign.center, style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12)),
+                                          Text('Are you sure you want to purge all local cards, transactions, and EMI data? This cannot be undone.', textAlign: TextAlign.center, style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12)),
                                           const SizedBox(height: 20),
                                           Row(
                                             children: [
@@ -779,7 +785,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                                     side: const BorderSide(color: Color(0xFF2D2D2D)),
                                                     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                                                   ),
-                                                  child: Text('Cancel', style: GoogleFonts.spaceGrotesk(color: Colors.white)),
+                                                  child: Text('Cancel', style: AppFonts.spaceGrotesk(color: Colors.white)),
                                                   onPressed: () => Navigator.of(ctx).pop(),
                                                 ),
                                               ),
@@ -790,7 +796,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                                     backgroundColor: const Color(0xFFB91C1C),
                                                     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                                                   ),
-                                                  child: Text('Purge Vault', style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold)),
+                                                  child: Text('Purge Vault', style: AppFonts.spaceGrotesk(fontWeight: FontWeight.bold)),
                                                   onPressed: () {
                                                     Navigator.of(ctx).pop();
                                                     _handlePurgeVault();
@@ -811,7 +817,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                                 ),
                                 icon: const Icon(Icons.disabled_by_default_outlined, size: 16),
-                                label: Text('PURGE ALL DATA', style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold, fontSize: 13)),
+                                label: Text('PURGE ALL DATA', style: AppFonts.spaceGrotesk(fontWeight: FontWeight.bold, fontSize: 13)),
                               ),
                             ),
                           ],
@@ -832,7 +838,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               const SizedBox(width: 6),
                               Text(
                                 'CardPulse $_appVersion',
-                                style: GoogleFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontWeight: FontWeight.bold, fontSize: 12),
+                                style: AppFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontWeight: FontWeight.bold, fontSize: 12),
                               ),
                             ],
                           ),
@@ -840,7 +846,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           Text(
                             'CardPulse Spend Analytics Engine',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 10),
+                            style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 10),
                           ),
                         ],
                       ),

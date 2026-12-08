@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 import '../services/storage_service.dart';
 import '../widgets/metro_card_pulse_logo.dart';
 import 'main_navigation_screen.dart';
@@ -19,6 +19,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   late AnimationController _animationController;
   late Animation<double> _flipAnimation;
   late Animation<double> _opacityAnimation;
+  Timer? _startTimer;
+  Timer? _navigateTimer;
 
   @override
   void initState() {
@@ -38,14 +40,14 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
     );
 
-    Timer(const Duration(milliseconds: 100), () {
+    _startTimer = Timer(const Duration(milliseconds: 100), () {
       if (mounted) {
         _animationController.forward();
       }
     });
 
     // Navigate to MainNavigationScreen after 2.0 seconds
-    Timer(const Duration(milliseconds: 2000), () {
+    _navigateTimer = Timer(const Duration(milliseconds: 2000), () {
       if (mounted) {
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(
@@ -63,6 +65,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   @override
   void dispose() {
+    _startTimer?.cancel();
+    _navigateTimer?.cancel();
     _animationController.dispose();
     super.dispose();
   }
@@ -72,63 +76,62 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     return Scaffold(
       backgroundColor: const Color(0xFF121212), // Metro Obsidian Background
       body: Center(
-        child: AnimatedBuilder(
-          animation: _animationController,
-          builder: (context, child) {
-            final angle = _flipAnimation.value;
-            final opacity = _opacityAnimation.value;
+        child: FadeTransition(
+          opacity: _opacityAnimation,
+          child: AnimatedBuilder(
+            animation: _flipAnimation,
+            builder: (context, child) {
+              return Transform(
+                alignment: Alignment.center,
+                transform: Matrix4.identity()
+                  ..setEntry(3, 2, 0.002) // 3D Perspective depth
+                  ..rotateY(_flipAnimation.value),
+                child: child,
+              );
+            },
+            // Built once; only the transform changes per frame.
+            child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Sleek Credit Card Pulse Logo
+                  const MetroCardPulseLogo(
+                    width: 110,
+                    height: 70,
+                  ),
 
-            return Transform(
-              alignment: Alignment.center,
-              transform: Matrix4.identity()
-                ..setEntry(3, 2, 0.002) // 3D Perspective depth
-                ..rotateY(angle),
-              child: Opacity(
-                opacity: opacity,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Sleek Credit Card Pulse Logo
-                    const MetroCardPulseLogo(
-                      width: 110,
-                      height: 70,
+                  const SizedBox(height: 24),
+
+                  // App Title
+                  Text(
+                    'CARDPULSE',
+                    style: AppFonts.spaceGrotesk(
+                      color: Colors.white,
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 2.0,
                     ),
+                  ),
 
-                    const SizedBox(height: 24),
+                  const SizedBox(height: 6),
 
-                    // App Title
-                    Text(
-                      'CARDPULSE',
-                      style: GoogleFonts.spaceGrotesk(
-                        color: Colors.white,
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 2.0,
-                      ),
+                  // Subtitle
+                  Text(
+                    'OFFLINE CREDIT CARD & EMI ENGINE',
+                    style: AppFonts.spaceGrotesk(
+                      color: const Color(0xFFA0A0A0),
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.0,
                     ),
+                  ),
 
-                    const SizedBox(height: 6),
+                  const SizedBox(height: 36),
 
-                    // Subtitle
-                    Text(
-                      'OFFLINE CREDIT CARD & EMI ENGINE',
-                      style: GoogleFonts.spaceGrotesk(
-                        color: const Color(0xFFA0A0A0),
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-
-                    const SizedBox(height: 36),
-
-                    // Metro Rolling Dots Progress Indicator
-                    const _MetroRollingDotsProgress(),
-                  ],
-                ),
-              ),
-            );
-          },
+                  // Metro Rolling Dots Progress Indicator
+                  const _MetroRollingDotsProgress(),
+              ],
+            ),
+          ),
         ),
       ),
     );

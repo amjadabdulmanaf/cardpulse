@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 
 class FluidNavItem {
   final IconData icon;
@@ -73,7 +73,7 @@ class FluidBottomNavBar extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       item.label,
-                      style: GoogleFonts.spaceGrotesk(
+                      style: AppFonts.spaceGrotesk(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.8,

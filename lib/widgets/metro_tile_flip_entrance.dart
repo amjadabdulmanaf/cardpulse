@@ -60,23 +60,28 @@ class _MetroTileFlipEntranceState extends State<MetroTileFlipEntrance>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        final angle = _flipAnimation.value;
-        final opacity = _opacityAnimation.value;
-
-        return Transform(
-          alignment: Alignment.center,
-          transform: Matrix4.identity()
-            ..setEntry(3, 2, 0.002) // Perspective depth
-            ..rotateY(angle),
-          child: Opacity(
-            opacity: opacity,
-            child: widget.child,
-          ),
-        );
-      },
+    // FadeTransition updates an opacity layer directly (no rebuild, no Opacity saveLayer),
+    // and the child subtree is passed through AnimatedBuilder so it is never rebuilt per frame.
+    return FadeTransition(
+      opacity: _opacityAnimation,
+      child: AnimatedBuilder(
+        animation: _controller,
+        child: widget.child,
+        builder: (context, child) {
+          // Keep the same widget type at all times so the child's state is never recreated;
+          // once the entrance is done the matrix is a plain identity.
+          final transform = _controller.isCompleted
+              ? Matrix4.identity()
+              : (Matrix4.identity()
+                ..setEntry(3, 2, 0.002) // Perspective depth
+                ..rotateY(_flipAnimation.value));
+          return Transform(
+            alignment: Alignment.center,
+            transform: transform,
+            child: child,
+          );
+        },
+      ),
     );
   }
 }

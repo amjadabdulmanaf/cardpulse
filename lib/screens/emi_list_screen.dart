@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 import '../models/credit_card.dart';
 import '../models/emi.dart';
 import '../models/transaction.dart';
@@ -80,13 +80,13 @@ class _EmiListScreenState extends State<EmiListScreen> {
             const SizedBox(height: 10),
             Text(
               'DELETE EMI SCHEDULE?',
-              style: GoogleFonts.spaceGrotesk(color: const Color(0xFFB91C1C), fontSize: 16, fontWeight: FontWeight.bold),
+              style: AppFonts.spaceGrotesk(color: const Color(0xFFB91C1C), fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
             Text(
               'Are you sure you want to delete "${emi.title}"? This will permanently remove the repayment schedule from local storage.',
               textAlign: TextAlign.center,
-              style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12),
+              style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12),
             ),
             const SizedBox(height: 20),
             Row(
@@ -97,7 +97,7 @@ class _EmiListScreenState extends State<EmiListScreen> {
                       side: const BorderSide(color: Color(0xFF2D2D2D)),
                       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                     ),
-                    child: Text('Cancel', style: GoogleFonts.spaceGrotesk(color: Colors.white)),
+                    child: Text('Cancel', style: AppFonts.spaceGrotesk(color: Colors.white)),
                     onPressed: () => Navigator.of(ctx).pop(),
                   ),
                 ),
@@ -108,7 +108,7 @@ class _EmiListScreenState extends State<EmiListScreen> {
                       backgroundColor: const Color(0xFFB91C1C),
                       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                     ),
-                    child: Text('Delete EMI', style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold)),
+                    child: Text('Delete EMI', style: AppFonts.spaceGrotesk(fontWeight: FontWeight.bold)),
                     onPressed: () {
                       Navigator.of(ctx).pop();
                       setState(() {
@@ -136,10 +136,14 @@ class _EmiListScreenState extends State<EmiListScreen> {
   Widget build(BuildContext context) {
     final now = DateTime.now();
 
+    final storage = widget.storageService;
     final notifications = NotificationsHelper.generateNotifications(
       cards: widget.cards,
       transactions: widget.transactions,
       emis: widget.emis,
+      dismissedIds: storage?.dismissedNotificationsSync ?? const [],
+      thresholdPercent: storage?.alertThresholdSync ?? 80.0,
+      enableCycleResetAlert: storage?.cycleResetAlertSync ?? true,
     );
 
     final filteredEmis = widget.emis.where((emi) {
@@ -188,7 +192,7 @@ class _EmiListScreenState extends State<EmiListScreen> {
                   const SizedBox(width: 8),
                   Text(
                     'EMIs',
-                    style: GoogleFonts.spaceGrotesk(
+                    style: AppFonts.spaceGrotesk(
                       color: Colors.white,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -207,7 +211,10 @@ class _EmiListScreenState extends State<EmiListScreen> {
                             cards: widget.cards,
                             transactions: widget.transactions,
                             emis: widget.emis,
-                          );
+                          ).then((_) {
+                            // Refresh the bell badge after alerts were dismissed.
+                            if (mounted) setState(() {});
+                          });
                         },
                       ),
                       if (notifications.isNotEmpty)
@@ -284,7 +291,7 @@ class _EmiListScreenState extends State<EmiListScreen> {
                               children: [
                                 Text(
                                   'TOTAL MONTHLY OBLIGATION',
-                                  style: GoogleFonts.spaceGrotesk(
+                                  style: AppFonts.spaceGrotesk(
                                     color: const Color(0xFFA0A0A0),
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
@@ -314,7 +321,7 @@ class _EmiListScreenState extends State<EmiListScreen> {
                                         const SizedBox(width: 3),
                                         Text(
                                           'ADD EMI',
-                                          style: GoogleFonts.spaceGrotesk(
+                                          style: AppFonts.spaceGrotesk(
                                             color: Colors.white,
                                             fontSize: 9,
                                             fontWeight: FontWeight.bold,
@@ -334,7 +341,7 @@ class _EmiListScreenState extends State<EmiListScreen> {
                                 AnimatedCounterText(
                                   value: totalMonthly,
                                   delayMs: 250,
-                                  style: GoogleFonts.spaceGrotesk(
+                                  style: AppFonts.spaceGrotesk(
                                     color: Colors.white,
                                     fontSize: 26,
                                     fontWeight: FontWeight.w800,
@@ -342,7 +349,7 @@ class _EmiListScreenState extends State<EmiListScreen> {
                                 ),
                                 Text(
                                   ' /month',
-                                  style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 13),
+                                  style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 13),
                                 ),
                               ],
                             ),
@@ -354,13 +361,13 @@ class _EmiListScreenState extends State<EmiListScreen> {
                                   children: [
                                     Container(width: 6, height: 6, color: const Color(0xFF008A00)),
                                     const SizedBox(width: 6),
-                                    Text('Self Share', style: GoogleFonts.workSans(color: Colors.white, fontSize: 12)),
+                                    Text('Self Share', style: AppFonts.workSans(color: Colors.white, fontSize: 12)),
                                   ],
                                 ),
                                 AnimatedCounterText(
                                   value: selfMonthly,
                                   delayMs: 250,
-                                  style: GoogleFonts.spaceGrotesk(color: const Color(0xFF008A00), fontSize: 13, fontWeight: FontWeight.bold),
+                                  style: AppFonts.spaceGrotesk(color: const Color(0xFF008A00), fontSize: 13, fontWeight: FontWeight.bold),
                                 ),
                               ],
                             ),
@@ -372,13 +379,13 @@ class _EmiListScreenState extends State<EmiListScreen> {
                                   children: [
                                     Container(width: 6, height: 6, color: const Color(0xFFF09609)),
                                     const SizedBox(width: 6),
-                                    Text('Others', style: GoogleFonts.workSans(color: Colors.white, fontSize: 12)),
+                                    Text('Others', style: AppFonts.workSans(color: Colors.white, fontSize: 12)),
                                   ],
                                 ),
                                 AnimatedCounterText(
                                   value: othersMonthly,
                                   delayMs: 250,
-                                  style: GoogleFonts.spaceGrotesk(color: const Color(0xFFF09609), fontSize: 13, fontWeight: FontWeight.bold),
+                                  style: AppFonts.spaceGrotesk(color: const Color(0xFFF09609), fontSize: 13, fontWeight: FontWeight.bold),
                                 ),
                               ],
                             ),
@@ -397,7 +404,7 @@ class _EmiListScreenState extends State<EmiListScreen> {
                         children: [
                           Text(
                             'Active Liabilities',
-                            style: GoogleFonts.spaceGrotesk(
+                            style: AppFonts.spaceGrotesk(
                               color: Colors.white,
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -405,7 +412,7 @@ class _EmiListScreenState extends State<EmiListScreen> {
                           ),
                           Text(
                             'Swipe or inspect below',
-                            style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11),
+                            style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11),
                           ),
                         ],
                       ),
@@ -428,9 +435,9 @@ class _EmiListScreenState extends State<EmiListScreen> {
                             children: [
                               const Icon(Icons.calendar_month_outlined, color: Color(0xFF0078D7), size: 36),
                               const SizedBox(height: 8),
-                              Text('No Active EMIs Found', style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold)),
+                              Text('No Active EMIs Found', style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold)),
                               const SizedBox(height: 4),
-                              Text('Tap + button on Dashboard to create an EMI schedule.', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12)),
+                              Text('Tap + button on Dashboard to create an EMI schedule.', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12)),
                             ],
                           ),
                         ),
@@ -508,7 +515,7 @@ class _EmiListScreenState extends State<EmiListScreen> {
                                                   emi.title,
                                                   maxLines: 1,
                                                   overflow: TextOverflow.ellipsis,
-                                                  style: GoogleFonts.spaceGrotesk(
+                                                  style: AppFonts.spaceGrotesk(
                                                     color: Colors.white,
                                                     fontWeight: FontWeight.bold,
                                                     fontSize: 14,
@@ -516,7 +523,7 @@ class _EmiListScreenState extends State<EmiListScreen> {
                                                 ),
                                                 Text(
                                                   '${card.bank} •••• ${card.last4}',
-                                                  style: GoogleFonts.workSans(color: Colors.white70, fontSize: 11),
+                                                  style: AppFonts.workSans(color: Colors.white70, fontSize: 11),
                                                 ),
                                                 if (emi.type == EmiType.others && emi.beneficiaryName != null && emi.beneficiaryName!.isNotEmpty) ...[
                                                   const SizedBox(height: 1),
@@ -524,7 +531,7 @@ class _EmiListScreenState extends State<EmiListScreen> {
                                                     emi.beneficiaryName!,
                                                     maxLines: 1,
                                                     overflow: TextOverflow.ellipsis,
-                                                    style: GoogleFonts.spaceGrotesk(
+                                                    style: AppFonts.spaceGrotesk(
                                                       color: Colors.white,
                                                       fontWeight: FontWeight.bold,
                                                       fontSize: 11,
@@ -559,31 +566,31 @@ class _EmiListScreenState extends State<EmiListScreen> {
                                           Column(
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
-                                              Text('Total', style: GoogleFonts.workSans(color: Colors.white70, fontSize: 10)),
+                                              Text('Total', style: AppFonts.workSans(color: Colors.white70, fontSize: 10)),
                                               AnimatedCounterText(
                                                 value: emi.totalAmount,
                                                 delayMs: 350 + (index * 80),
-                                                style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                                style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
                                               ),
                                             ],
                                           ),
                                           Column(
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
-                                              Text('Tenure', style: GoogleFonts.workSans(color: Colors.white70, fontSize: 10)),
+                                              Text('Tenure', style: AppFonts.workSans(color: Colors.white70, fontSize: 10)),
                                               Text(
                                                 '${emi.schedule.length} mos',
-                                                style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                                style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
                                               ),
                                             ],
                                           ),
                                           Column(
                                             crossAxisAlignment: CrossAxisAlignment.end,
                                             children: [
-                                              Text('Current', style: GoogleFonts.workSans(color: Colors.white70, fontSize: 10)),
+                                              Text('Current', style: AppFonts.workSans(color: Colors.white70, fontSize: 10)),
                                               Text(
                                                 '$currentInst of ${emi.schedule.length}',
-                                                style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                                style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
                                               ),
                                             ],
                                           ),
@@ -634,7 +641,7 @@ class _EmiListScreenState extends State<EmiListScreen> {
                                         const SizedBox(width: 8),
                                         Text(
                                           '${selectedEmi.title} Schedule',
-                                          style: GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                                          style: AppFonts.spaceGrotesk(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
                                         ),
                                       ],
                                     ),
@@ -659,10 +666,10 @@ class _EmiListScreenState extends State<EmiListScreen> {
                                 color: const Color(0xFF262626),
                                 child: Row(
                                   children: [
-                                    SizedBox(width: 20, child: Text('#', style: GoogleFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold))),
-                                    SizedBox(width: 75, child: Text('MONTH', style: GoogleFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold))),
-                                    Expanded(child: Text('EMI (₹)', textAlign: TextAlign.center, style: GoogleFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold))),
-                                    SizedBox(width: 90, child: Text('STATUS', textAlign: TextAlign.right, style: GoogleFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold))),
+                                    SizedBox(width: 20, child: Text('#', style: AppFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold))),
+                                    SizedBox(width: 75, child: Text('MONTH', style: AppFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold))),
+                                    Expanded(child: Text('EMI (₹)', textAlign: TextAlign.center, style: AppFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold))),
+                                    SizedBox(width: 90, child: Text('STATUS', textAlign: TextAlign.right, style: AppFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 10, fontWeight: FontWeight.bold))),
                                   ],
                                 ),
                               ),
@@ -689,7 +696,7 @@ class _EmiListScreenState extends State<EmiListScreen> {
                                           width: 20,
                                           child: Text(
                                             '${item.installmentNumber}',
-                                            style: GoogleFonts.spaceGrotesk(
+                                            style: AppFonts.spaceGrotesk(
                                               color: isCurrentMonth ? const Color(0xFF0078D7) : const Color(0xFFA0A0A0),
                                               fontSize: 11,
                                               fontWeight: FontWeight.bold,
@@ -700,7 +707,7 @@ class _EmiListScreenState extends State<EmiListScreen> {
                                           width: 75,
                                           child: Text(
                                             item.monthLabel,
-                                            style: GoogleFonts.spaceGrotesk(
+                                            style: AppFonts.spaceGrotesk(
                                               color: Colors.white,
                                               fontSize: 12,
                                               fontWeight: isCurrentMonth ? FontWeight.bold : FontWeight.w500,
@@ -711,7 +718,7 @@ class _EmiListScreenState extends State<EmiListScreen> {
                                           child: AnimatedCounterText(
                                             value: item.amount,
                                             delayMs: 400 + (index * 20),
-                                            style: GoogleFonts.spaceGrotesk(
+                                            style: AppFonts.spaceGrotesk(
                                               color: isCurrentMonth ? const Color(0xFF0078D7) : Colors.white,
                                               fontWeight: FontWeight.bold,
                                               fontSize: 13,
@@ -737,7 +744,7 @@ class _EmiListScreenState extends State<EmiListScreen> {
                                               child: Text(
                                                 item.isPaid ? 'PAID' : 'DUE',
                                                 textAlign: TextAlign.center,
-                                                style: GoogleFonts.spaceGrotesk(
+                                                style: AppFonts.spaceGrotesk(
                                                   color: item.isPaid ? const Color(0xFF008A00) : const Color(0xFFF09609),
                                                   fontSize: 10,
                                                   fontWeight: FontWeight.bold,
@@ -792,7 +799,7 @@ class _EmiListScreenState extends State<EmiListScreen> {
           children: [
             Text(
               label,
-              style: GoogleFonts.spaceGrotesk(
+              style: AppFonts.spaceGrotesk(
                 color: isSelected ? Colors.white : const Color(0xFFA0A0A0),
                 fontWeight: FontWeight.bold,
                 fontSize: 11,
@@ -801,7 +808,7 @@ class _EmiListScreenState extends State<EmiListScreen> {
             const SizedBox(width: 4),
             Text(
               '($count)',
-              style: GoogleFonts.spaceGrotesk(
+              style: AppFonts.spaceGrotesk(
                 color: isSelected ? Colors.white : const Color(0xFFA0A0A0),
                 fontSize: 10,
               ),

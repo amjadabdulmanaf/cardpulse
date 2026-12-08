@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 import '../models/credit_card.dart';
 import '../widgets/metro_tile_flip_entrance.dart';
 
@@ -104,7 +104,7 @@ class _AddCardSheetState extends State<AddCardSheet> {
                       const SizedBox(width: 10),
                       Text(
                         widget.initialCard != null ? 'EDIT CREDIT CARD' : 'ADD CREDIT CARD',
-                        style: GoogleFonts.spaceGrotesk(
+                        style: AppFonts.spaceGrotesk(
                           color: Colors.white,
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -127,11 +127,11 @@ class _AddCardSheetState extends State<AddCardSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Bank Name', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
+                    Text('Bank Name', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _bankController,
-                      style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold),
+                      style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold),
                       decoration: const InputDecoration(
                         hintText: 'e.g. HDFC Bank, SBI Card, ICICI',
                         hintStyle: TextStyle(color: Color(0xFFA0A0A0)),
@@ -158,11 +158,11 @@ class _AddCardSheetState extends State<AddCardSheet> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Card Nickname / Variant', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
+                          Text('Card Nickname / Variant', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 6),
                           TextFormField(
                             controller: _nameController,
-                            style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold),
+                            style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold),
                             decoration: const InputDecoration(
                               hintText: 'e.g. Regalia Gold',
                               hintStyle: TextStyle(color: Color(0xFFA0A0A0)),
@@ -183,13 +183,13 @@ class _AddCardSheetState extends State<AddCardSheet> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Last 4 Digits', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
+                          Text('Last 4 Digits', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 6),
                           TextFormField(
                             controller: _last4Controller,
                             keyboardType: TextInputType.number,
                             maxLength: 4,
-                            style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, letterSpacing: 2),
+                            style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, letterSpacing: 2),
                             decoration: const InputDecoration(
                               hintText: '4321',
                               counterText: '',
@@ -215,12 +215,12 @@ class _AddCardSheetState extends State<AddCardSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Monthly Spend Limit (₹)', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
+                    Text('Monthly Spend Limit (₹)', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _limitController,
                       keyboardType: TextInputType.number,
-                      style: GoogleFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontSize: 18, fontWeight: FontWeight.bold),
+                      style: AppFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontSize: 18, fontWeight: FontWeight.bold),
                       decoration: const InputDecoration(
                         prefixText: '₹ ',
                         prefixStyle: TextStyle(color: Color(0xFF0078D7), fontSize: 18, fontWeight: FontWeight.bold),
@@ -248,8 +248,8 @@ class _AddCardSheetState extends State<AddCardSheet> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Bill Generation Date', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
-                        Text('Day $_billGenerationDay of month', style: GoogleFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontSize: 11, fontWeight: FontWeight.bold)),
+                        Text('Bill Generation Date', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
+                        Text('Day $_billGenerationDay of month', style: AppFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontSize: 11, fontWeight: FontWeight.bold)),
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -266,7 +266,7 @@ class _AddCardSheetState extends State<AddCardSheet> {
                           Expanded(
                             child: Text(
                               'Statement generates on $_billGenerationDay${_getDaySuffix(_billGenerationDay)} of month',
-                              style: GoogleFonts.workSans(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                              style: AppFonts.workSans(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
                             ),
                           ),
                           DropdownButtonHideUnderline(
@@ -274,7 +274,7 @@ class _AddCardSheetState extends State<AddCardSheet> {
                               value: _billGenerationDay,
                               dropdownColor: const Color(0xFF1E1E1E),
                               icon: const Icon(Icons.arrow_drop_down, color: Color(0xFF0078D7)),
-                              style: GoogleFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontWeight: FontWeight.bold),
+                              style: AppFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontWeight: FontWeight.bold),
                               items: List.generate(31, (i) => i + 1).map((day) {
                                 return DropdownMenuItem(
                                   value: day,
@@ -316,7 +316,7 @@ class _AddCardSheetState extends State<AddCardSheet> {
                     icon: const Icon(Icons.save_outlined, size: 18),
                     label: Text(
                       widget.initialCard != null ? 'UPDATE CREDIT CARD' : 'SAVE CREDIT CARD',
-                      style: GoogleFonts.spaceGrotesk(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+                      style: AppFonts.spaceGrotesk(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.8),
                     ),
                   ),
                 ),

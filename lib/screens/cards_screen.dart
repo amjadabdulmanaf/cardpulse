@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 import '../models/credit_card.dart';
 import '../models/emi.dart';
 import '../models/transaction.dart';
@@ -129,7 +129,7 @@ class _CardsScreenState extends State<CardsScreen> {
                   const SizedBox(width: 8),
                   Text(
                     'Cards',
-                    style: GoogleFonts.spaceGrotesk(
+                    style: AppFonts.spaceGrotesk(
                       color: Colors.white,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -199,7 +199,7 @@ class _CardsScreenState extends State<CardsScreen> {
                                     const SizedBox(width: 6),
                                     Text(
                                       'COMBINED LIMIT SUMMARY',
-                                      style: GoogleFonts.spaceGrotesk(
+                                      style: AppFonts.spaceGrotesk(
                                         color: Colors.white,
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold,
@@ -216,7 +216,7 @@ class _CardsScreenState extends State<CardsScreen> {
                                   ),
                                   child: Text(
                                     '${widget.cards.length} CARDS',
-                                    style: GoogleFonts.spaceGrotesk(
+                                    style: AppFonts.spaceGrotesk(
                                       color: const Color(0xFF0078D7),
                                       fontSize: 9,
                                       fontWeight: FontWeight.bold,
@@ -236,13 +236,13 @@ class _CardsScreenState extends State<CardsScreen> {
                                     children: [
                                       Text(
                                         'Combined Limit',
-                                        style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11),
+                                        style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11),
                                       ),
                                       const SizedBox(height: 2),
                                       AnimatedCounterText(
                                         value: combinedLimit,
                                         delayMs: 180,
-                                        style: GoogleFonts.spaceGrotesk(
+                                        style: AppFonts.spaceGrotesk(
                                           color: Colors.white,
                                           fontSize: 20,
                                           fontWeight: FontWeight.bold,
@@ -257,7 +257,7 @@ class _CardsScreenState extends State<CardsScreen> {
                                     children: [
                                       Text(
                                         'Active Spent',
-                                        style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11),
+                                        style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11),
                                       ),
                                       const SizedBox(height: 2),
                                       Row(
@@ -265,7 +265,7 @@ class _CardsScreenState extends State<CardsScreen> {
                                           AnimatedCounterText(
                                             value: activeSpent,
                                             delayMs: 180,
-                                            style: GoogleFonts.spaceGrotesk(
+                                            style: AppFonts.spaceGrotesk(
                                               color: const Color(0xFF008A00),
                                               fontSize: 20,
                                               fontWeight: FontWeight.bold,
@@ -275,7 +275,7 @@ class _CardsScreenState extends State<CardsScreen> {
                                           AnimatedPercentText(
                                             value: combinedPercent,
                                             delayMs: 180,
-                                            style: GoogleFonts.workSans(
+                                            style: AppFonts.workSans(
                                               color: const Color(0xFFA0A0A0),
                                               fontSize: 11,
                                             ),
@@ -315,7 +315,7 @@ class _CardsScreenState extends State<CardsScreen> {
                             children: [
                               Text(
                                 'My Cards',
-                                style: GoogleFonts.spaceGrotesk(
+                                style: AppFonts.spaceGrotesk(
                                   color: Colors.white,
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
@@ -330,7 +330,7 @@ class _CardsScreenState extends State<CardsScreen> {
                                 ),
                                 child: Text(
                                   '${widget.cards.length} ACTIVE',
-                                  style: GoogleFonts.spaceGrotesk(
+                                  style: AppFonts.spaceGrotesk(
                                     color: const Color(0xFFA0A0A0),
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
@@ -353,7 +353,7 @@ class _CardsScreenState extends State<CardsScreen> {
                                   const SizedBox(width: 4),
                                   Text(
                                     'ADD CARD',
-                                    style: GoogleFonts.spaceGrotesk(
+                                    style: AppFonts.spaceGrotesk(
                                       color: Colors.white,
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
@@ -386,12 +386,12 @@ class _CardsScreenState extends State<CardsScreen> {
                               const SizedBox(height: 8),
                               Text(
                                 'No Cards Registered',
-                                style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                                style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 'Tap "+ ADD CARD" button above to add your credit cards.',
-                                style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12),
+                                style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12),
                               ),
                             ],
                           ),
@@ -447,13 +447,13 @@ class _CardsScreenState extends State<CardsScreen> {
                                       const SizedBox(height: 10),
                                       Text(
                                         'DELETE CREDIT CARD?',
-                                        style: GoogleFonts.spaceGrotesk(color: const Color(0xFFB91C1C), fontSize: 16, fontWeight: FontWeight.bold),
+                                        style: AppFonts.spaceGrotesk(color: const Color(0xFFB91C1C), fontSize: 16, fontWeight: FontWeight.bold),
                                       ),
                                       const SizedBox(height: 10),
                                       Text(
                                         'Are you sure you want to delete "${card.cardName}" (${card.bank})? Associated transactions and EMIs will also be removed.',
                                         textAlign: TextAlign.center,
-                                        style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12),
+                                        style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12),
                                       ),
                                       const SizedBox(height: 20),
                                       Row(
@@ -464,7 +464,7 @@ class _CardsScreenState extends State<CardsScreen> {
                                                 side: const BorderSide(color: Color(0xFF2D2D2D)),
                                                 shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                                               ),
-                                              child: Text('Cancel', style: GoogleFonts.spaceGrotesk(color: Colors.white)),
+                                              child: Text('Cancel', style: AppFonts.spaceGrotesk(color: Colors.white)),
                                               onPressed: () => Navigator.of(ctx).pop(),
                                             ),
                                           ),
@@ -475,7 +475,7 @@ class _CardsScreenState extends State<CardsScreen> {
                                                 backgroundColor: const Color(0xFFB91C1C),
                                                 shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                                               ),
-                                              child: Text('Delete Card', style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold)),
+                                              child: Text('Delete Card', style: AppFonts.spaceGrotesk(fontWeight: FontWeight.bold)),
                                               onPressed: () {
                                                 confirmed = true;
                                                 Navigator.of(ctx).pop();
@@ -511,7 +511,7 @@ class _CardsScreenState extends State<CardsScreen> {
                                   const SizedBox(width: 8),
                                   Text(
                                     'SWIPE TO DELETE',
-                                    style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                                    style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
                                   ),
                                 ],
                               ),
@@ -553,7 +553,7 @@ class _CardsScreenState extends State<CardsScreen> {
                                             children: [
                                               Text(
                                                 card.bank.toUpperCase(),
-                                                style: GoogleFonts.spaceGrotesk(
+                                                style: AppFonts.spaceGrotesk(
                                                   color: Colors.white,
                                                   fontSize: 16,
                                                   fontWeight: FontWeight.bold,
@@ -562,7 +562,7 @@ class _CardsScreenState extends State<CardsScreen> {
                                               ),
                                               Text(
                                                 card.cardName.toUpperCase(),
-                                                style: GoogleFonts.workSans(
+                                                style: AppFonts.workSans(
                                                   color: Colors.white70,
                                                   fontSize: 10,
                                                   fontWeight: FontWeight.w600,
@@ -583,7 +583,7 @@ class _CardsScreenState extends State<CardsScreen> {
                                     children: [
                                       Text(
                                         '••••  ${card.last4}',
-                                        style: GoogleFonts.spaceGrotesk(
+                                        style: AppFonts.spaceGrotesk(
                                           color: Colors.white,
                                           fontSize: 20,
                                           fontWeight: FontWeight.bold,
@@ -598,7 +598,7 @@ class _CardsScreenState extends State<CardsScreen> {
                                         ),
                                         child: Text(
                                           'RESETS IN ${cycle.daysRemaining}D',
-                                          style: GoogleFonts.spaceGrotesk(
+                                          style: AppFonts.spaceGrotesk(
                                             color: Colors.white,
                                             fontSize: 10,
                                             fontWeight: FontWeight.bold,
@@ -616,17 +616,17 @@ class _CardsScreenState extends State<CardsScreen> {
                                     children: [
                                       Row(
                                         children: [
-                                          Text('Spend: ', style: GoogleFonts.workSans(color: Colors.white70, fontSize: 12)),
+                                          Text('Spend: ', style: AppFonts.workSans(color: Colors.white70, fontSize: 12)),
                                           AnimatedCounterText(
                                             value: spend,
                                             delayMs: animDelay,
-                                            style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                                            style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                                           ),
                                         ],
                                       ),
                                       Text(
                                         'Limit: ${Formatters.formatCurrency(card.monthlyLimit)}',
-                                        style: GoogleFonts.workSans(color: Colors.white70, fontSize: 12),
+                                        style: AppFonts.workSans(color: Colors.white70, fontSize: 12),
                                       ),
                                     ],
                                   ),
@@ -651,16 +651,16 @@ class _CardsScreenState extends State<CardsScreen> {
                                           AnimatedCounterText(
                                             value: available,
                                             delayMs: animDelay,
-                                            style: GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                                            style: AppFonts.spaceGrotesk(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                                           ),
-                                          Text(' Available', style: GoogleFonts.workSans(color: Colors.white70, fontSize: 11)),
+                                          Text(' Available', style: AppFonts.workSans(color: Colors.white70, fontSize: 11)),
                                         ],
                                       ),
                                       AnimatedPercentText(
                                         value: percentVal,
                                         delayMs: animDelay,
                                         suffix: '% Utilized',
-                                        style: GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                                        style: AppFonts.spaceGrotesk(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                                       ),
                                     ],
                                   ),
@@ -683,7 +683,7 @@ class _CardsScreenState extends State<CardsScreen> {
                                               shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                                             ),
                                             icon: const Icon(Icons.tune, size: 14),
-                                            label: Text('EDIT LIMIT', style: GoogleFonts.spaceGrotesk(fontSize: 10, fontWeight: FontWeight.bold)),
+                                            label: Text('EDIT LIMIT', style: AppFonts.spaceGrotesk(fontSize: 10, fontWeight: FontWeight.bold)),
                                           ),
                                         ),
                                       ),
@@ -701,7 +701,7 @@ class _CardsScreenState extends State<CardsScreen> {
                                               shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                                             ),
                                             icon: const Icon(Icons.chat_bubble_outline, size: 14),
-                                            label: Text('AUTO SMS', style: GoogleFonts.spaceGrotesk(fontSize: 10, fontWeight: FontWeight.bold)),
+                                            label: Text('AUTO SMS', style: AppFonts.spaceGrotesk(fontSize: 10, fontWeight: FontWeight.bold)),
                                           ),
                                         ),
                                       ),
@@ -734,7 +734,7 @@ class _CardsScreenState extends State<CardsScreen> {
                                               shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                                             ),
                                             icon: const Icon(Icons.table_chart_outlined, size: 14),
-                                            label: Text('DETAILS', style: GoogleFonts.spaceGrotesk(fontSize: 10, fontWeight: FontWeight.bold)),
+                                            label: Text('DETAILS', style: AppFonts.spaceGrotesk(fontSize: 10, fontWeight: FontWeight.bold)),
                                           ),
                                         ),
                                       ),

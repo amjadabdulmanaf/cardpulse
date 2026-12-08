@@ -25,7 +25,10 @@ class MainNavigationScreen extends StatefulWidget {
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
 }
 
-class _MainNavigationScreenState extends State<MainNavigationScreen> {
+class _MainNavigationScreenState extends State<MainNavigationScreen> with WidgetsBindingObserver {
+  /// How often SMS auto-sync runs while the app is in the foreground.
+  static const Duration _autoSyncInterval = Duration(seconds: 60);
+
   int _currentIndex = 2; // Landing page = START in center
   int _dashboardKeyCounter = 0;
   int _cardsKeyCounter = 0;
@@ -36,29 +39,49 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   List<TransactionItem> _transactions = [];
   List<EmiItem> _emis = [];
   bool _isLoading = true;
+  bool _isSyncing = false;
   Timer? _liveAutoSyncTimer;
 
   @override
   void initState() {
     super.initState();
-    _loadData();
-    // Live In-App Realtime Auto-Sync Timer (runs every 15s while app is open)
-    _liveAutoSyncTimer = Timer.periodic(const Duration(seconds: 15), (_) {
-      _autoScanSms();
-    });
+    WidgetsBinding.instance.addObserver(this);
+    _loadData(initial: true);
+    _startAutoSyncTimer();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _liveAutoSyncTimer?.cancel();
     super.dispose();
   }
 
-  Future<void> _loadData() async {
-    setState(() => _isLoading = true);
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // New bank SMS most likely arrived while we were in the background.
+      _autoScanSms();
+      _startAutoSyncTimer();
+    } else if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+      // Never poll the inbox in the background: saves battery and CPU.
+      _liveAutoSyncTimer?.cancel();
+      _liveAutoSyncTimer = null;
+    }
+  }
+
+  void _startAutoSyncTimer() {
+    _liveAutoSyncTimer?.cancel();
+    _liveAutoSyncTimer = Timer.periodic(_autoSyncInterval, (_) => _autoScanSms());
+  }
+
+  /// Reloads state from storage. Only the very first load shows the full-screen loader;
+  /// later reloads update in place so tab state and scroll positions are preserved.
+  Future<void> _loadData({bool initial = false}) async {
     final cards = await widget.storageService.getCards();
     final txs = await widget.storageService.getTransactions();
     final emis = await widget.storageService.getEmis();
+    if (!mounted) return;
 
     setState(() {
       _cards = cards;
@@ -67,76 +90,52 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       _isLoading = false;
     });
 
-    _autoScanSms();
+    // The launch-time sync may ask for SMS permission once; periodic syncs never prompt.
+    if (initial) _autoScanSms(allowPermissionPrompt: true);
   }
 
-  Future<void> _autoScanSms() async {
-    if (_cards.isEmpty) {
-      return;
-    }
-    final isAutoReadOn = await widget.storageService.getAutoReadSms();
-    if (!isAutoReadOn) {
-      return;
-    }
+  Future<void> _autoScanSms({bool allowPermissionPrompt = false}) async {
+    if (_isSyncing || _cards.isEmpty) return;
+    if (!widget.storageService.autoReadSmsSync) return;
 
+    _isSyncing = true;
     try {
-      final parsed = await SmsService.fetchAndParseSms(_cards);
-      if (parsed.isNotEmpty) {
-        int newlyAdded = 0;
-        final existing = await widget.storageService.getTransactions();
+      final parsed = await SmsService.fetchAndParseSms(
+        _cards,
+        requestPermissionIfNeeded: allowPermissionPrompt,
+      );
+      if (parsed.isEmpty) return;
 
-        for (final p in parsed) {
-          final tx = TransactionItem(
-            id: 'sms_${p.cardLast4}_${p.date.millisecondsSinceEpoch}_${p.amount.toInt()}',
+      final candidates = [
+        for (final p in parsed)
+          TransactionItem(
+            id: 'sms_${p.cardLast4}_${p.date.millisecondsSinceEpoch}_${p.amount.toInt()}_${p.rawBody.hashCode}',
             cardId: p.matchedCardId,
             title: p.merchant,
             amount: p.amount,
             date: p.date,
             category: 'SMS Parsed',
             rawSms: p.rawBody,
-          );
+          ),
+      ];
 
-          final isDeleted = await widget.storageService.isTransactionDeleted(
-            id: tx.id,
-            rawSms: p.rawBody,
-            cardId: p.matchedCardId,
-            amount: p.amount,
-            date: p.date,
-          );
-          if (isDeleted) {
-            continue;
-          }
-
-          final isDup = existing.any((t) =>
-            t.cardId == tx.cardId &&
-            (t.amount - tx.amount).abs() < 0.01 &&
-            t.date.year == tx.date.year &&
-            t.date.month == tx.date.month &&
-            t.date.day == tx.date.day
-          );
-
-          if (!isDup) {
-            await widget.storageService.addTransaction(tx);
-            newlyAdded++;
-          }
-        }
-
-        if (newlyAdded > 0) {
-          final updatedTxs = await widget.storageService.getTransactions();
-          if (mounted) {
-            setState(() {
-              _transactions = updatedTxs;
-            });
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Auto-synced $newlyAdded new spend${newlyAdded > 1 ? "s" : ""} from SMS!'),
-                backgroundColor: const Color(0xFF10B981),
-              ),
-            );
-          }
-        }
+      final newlyAdded = await widget.storageService.addTransactions(candidates);
+      if (newlyAdded > 0 && mounted) {
+        final updatedTxs = await widget.storageService.getTransactions();
+        if (!mounted) return;
+        setState(() => _transactions = updatedTxs);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Auto-synced $newlyAdded new spend${newlyAdded > 1 ? "s" : ""} from SMS!'),
+            backgroundColor: const Color(0xFF10B981),
+          ),
+        );
       }
-    } catch (_) {}
+    } catch (_) {
+      // Auto-sync is best effort.
+    } finally {
+      _isSyncing = false;
+    }
   }
 
   Future<void> _addCard(CreditCard card) async {
@@ -145,6 +144,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   Future<void> _deleteCard(String cardId) async {
+    // Remove from UI synchronously so a dismissed Dismissible never lingers in the tree.
+    setState(() {
+      _cards = _cards.where((c) => c.id != cardId).toList();
+      _transactions = _transactions.where((t) => t.cardId != cardId).toList();
+      _emis = _emis.where((e) => e.cardId != cardId).toList();
+    });
     await widget.storageService.deleteCard(cardId);
     await _loadData();
   }
@@ -160,6 +165,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   Future<void> _deleteTransaction(String txId) async {
+    setState(() {
+      _transactions = _transactions.where((t) => t.id != txId).toList();
+    });
     await widget.storageService.deleteTransaction(txId);
     await _loadData();
   }
@@ -170,19 +178,20 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   Future<void> _deleteEmi(String emiId) async {
+    setState(() {
+      _emis = _emis.where((e) => e.id != emiId).toList();
+    });
     await widget.storageService.deleteEmi(emiId);
     await _loadData();
   }
 
   Future<void> _importSmsTransactions(List<TransactionItem> imported) async {
-    for (final tx in imported) {
-      await widget.storageService.addTransaction(tx);
-    }
+    final added = await widget.storageService.addTransactions(imported);
     await _loadData();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Imported ${imported.length} transactions from SMS!'),
+          content: Text('Imported $added transaction${added == 1 ? "" : "s"} from SMS!'),
           backgroundColor: const Color(0xFF10B981),
         ),
       );
@@ -369,7 +378,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         transactions: _transactions,
         emis: _emis,
         onScanSms: _openSmsScanner,
-        onReloadData: _loadData,
+        onReloadData: () async {
+          await _loadData();
+          _autoScanSms();
+        },
       ),
     ];
 

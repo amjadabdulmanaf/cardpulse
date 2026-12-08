@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 import '../models/credit_card.dart';
 import '../models/emi.dart';
 import '../models/transaction.dart';
@@ -91,32 +91,43 @@ class _DashboardScreenState extends State<DashboardScreen> {
       }
     }
 
+    // Respect the user's dismissed alerts and settings so the bell dot reflects reality.
+    final storage = widget.storageService;
     final notifications = NotificationsHelper.generateNotifications(
       cards: widget.cards,
       transactions: widget.transactions,
       emis: widget.emis,
+      dismissedIds: storage?.dismissedNotificationsSync ?? const [],
+      thresholdPercent: storage?.alertThresholdSync ?? 80.0,
+      enableCycleResetAlert: storage?.cycleResetAlertSync ?? true,
     );
 
-    // Combined Active Cycle Spends List
-    final combinedActiveSpends = <TransactionItem>[...widget.transactions];
+    final cardsById = <String, CreditCard>{for (final c in widget.cards) c.id: c};
+    final cyclesById = <String, BillingCycle>{
+      for (final c in widget.cards) c.id: CycleCalculator.getBillingCycle(c),
+    };
+
+    // Combined Active Cycle Spends List (only spends inside each card's current cycle;
+    // previously every transaction ever recorded was listed here).
+    final combinedActiveSpends = <TransactionItem>[
+      for (final t in widget.transactions)
+        if (cyclesById[t.cardId]?.containsDate(t.date) ?? false) t,
+    ];
 
     for (final emi in widget.emis) {
-      final card = widget.cards.firstWhere(
-        (c) => c.id == emi.cardId,
-        orElse: () => CreditCard(
+      final card = cardsById[emi.cardId] ?? CreditCard(
           id: '',
           cardName: 'Card',
           bank: 'Bank',
           last4: '0000',
           monthlyLimit: 0,
           billGenerationDay: 15,
-        ),
-      );
-      final cycle = CycleCalculator.getBillingCycle(card);
+        );
+      final cycle = cyclesById[card.id] ?? CycleCalculator.getBillingCycle(card);
 
       for (final item in emi.schedule) {
         final isCurrentMonth = item.year == now.year && item.month == now.month;
-        final instDate = DateTime(item.year, item.month, card.billGenerationDay);
+        final instDate = CycleCalculator.billDateFor(item.year, item.month, card.billGenerationDay);
         final inCycle = cycle.containsDate(instDate) ||
             (item.year == cycle.startDate.year && item.month == cycle.startDate.month) ||
             (item.year == cycle.endDate.year && item.month == cycle.endDate.month);
@@ -166,7 +177,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   const SizedBox(width: 8),
                   Text(
                     'CardPulse',
-                    style: GoogleFonts.spaceGrotesk(
+                    style: AppFonts.spaceGrotesk(
                       color: Colors.white,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -186,7 +197,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             cards: widget.cards,
                             transactions: widget.transactions,
                             emis: widget.emis,
-                          );
+                          ).then((_) {
+                            // Refresh the bell badge after alerts were dismissed.
+                            if (mounted) setState(() {});
+                          });
                         },
                       ),
                       if (notifications.isNotEmpty)
@@ -236,7 +250,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                     const SizedBox(width: 6),
                                     Text(
                                       'ACTIVE CYCLE SPEND',
-                                      style: GoogleFonts.spaceGrotesk(
+                                      style: AppFonts.spaceGrotesk(
                                         color: Colors.white,
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold,
@@ -253,7 +267,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   ),
                                   child: Text(
                                     'LIVE',
-                                    style: GoogleFonts.spaceGrotesk(
+                                    style: AppFonts.spaceGrotesk(
                                       color: const Color(0xFF0078D7),
                                       fontSize: 9,
                                       fontWeight: FontWeight.bold,
@@ -271,7 +285,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       children: [
                         AnimatedCounterText(
                           value: activeCyclesTotalSpend,
-                          style: GoogleFonts.spaceGrotesk(
+                          style: AppFonts.spaceGrotesk(
                             color: Colors.white,
                             fontSize: 34,
                             fontWeight: FontWeight.w800,
@@ -279,7 +293,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                         Text(
                           ' / ${Formatters.formatCurrency(activeCyclesTotalLimit)}',
-                          style: GoogleFonts.workSans(
+                          style: AppFonts.workSans(
                             color: Colors.white70,
                             fontSize: 15,
                           ),
@@ -308,7 +322,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             AnimatedPercentText(
                               value: overallHealthPercent,
                               suffix: '% UTILIZATION',
-                              style: GoogleFonts.spaceGrotesk(
+                              style: AppFonts.spaceGrotesk(
                                 color: Colors.white,
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
@@ -316,7 +330,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             ),
                             Text(
                               '$minDaysRemaining days to reset',
-                              style: GoogleFonts.workSans(
+                              style: AppFonts.workSans(
                                 color: Colors.white70,
                                 fontSize: 11,
                               ),
@@ -328,7 +342,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           children: [
                             AnimatedCounterText(
                               value: bufferLeft,
-                              style: GoogleFonts.spaceGrotesk(
+                              style: AppFonts.spaceGrotesk(
                                 color: Colors.white,
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
@@ -336,7 +350,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             ),
                             Text(
                               'BUFFER LEFT',
-                              style: GoogleFonts.spaceGrotesk(
+                              style: AppFonts.spaceGrotesk(
                                 color: Colors.white70,
                                 fontSize: 9,
                                 fontWeight: FontWeight.bold,
@@ -383,18 +397,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                       decoration: const BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.zero),
                                       child: Text(
                                         Formatters.formatMonthLabel(now.year, now.month).split('-').first.toUpperCase(),
-                                        style: GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                                        style: AppFonts.spaceGrotesk(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
                                       ),
                                     ),
                                   ],
                                 ),
                                 const SizedBox(height: 6),
-                                Text('EMIS THIS MONTH', style: GoogleFonts.spaceGrotesk(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.bold)),
+                                Text('EMIS THIS MONTH', style: AppFonts.spaceGrotesk(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.bold)),
                                 const SizedBox(height: 2),
-                                AnimatedCounterText(value: totalEmiCommitment, delayMs: 200, style: GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
-                                Text('${selfEmiCount + otherEmiCount} ACTIVE', style: GoogleFonts.spaceGrotesk(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold)),
+                                AnimatedCounterText(value: totalEmiCommitment, delayMs: 200, style: AppFonts.spaceGrotesk(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+                                Text('${selfEmiCount + otherEmiCount} ACTIVE', style: AppFonts.spaceGrotesk(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold)),
                                 const SizedBox(height: 10),
-                                Text('$selfEmiCount Self • $otherEmiCount Others', style: GoogleFonts.workSans(color: Colors.white70, fontSize: 11)),
+                                Text('$selfEmiCount Self • $otherEmiCount Others', style: AppFonts.workSans(color: Colors.white70, fontSize: 11)),
                               ],
                             ),
                           ),
@@ -469,7 +483,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                       ),
                                       child: Text(
                                         'NEW',
-                                        style: GoogleFonts.spaceGrotesk(
+                                        style: AppFonts.spaceGrotesk(
                                           color: Colors.white,
                                           fontSize: 9,
                                           fontWeight: FontWeight.bold,
@@ -481,7 +495,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 const Spacer(),
                                 Text(
                                   'Add EMI',
-                                  style: GoogleFonts.spaceGrotesk(
+                                  style: AppFonts.spaceGrotesk(
                                     color: Colors.white,
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
@@ -490,7 +504,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 const SizedBox(height: 2),
                                 Text(
                                   'LOG SPLIT OR CARD',
-                                  style: GoogleFonts.spaceGrotesk(
+                                  style: AppFonts.spaceGrotesk(
                                     color: Colors.white70,
                                     fontSize: 9,
                                     fontWeight: FontWeight.bold,
@@ -536,7 +550,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                       ),
                                       child: Text(
                                         'MANUAL',
-                                        style: GoogleFonts.spaceGrotesk(
+                                        style: AppFonts.spaceGrotesk(
                                           color: Colors.white,
                                           fontSize: 9,
                                           fontWeight: FontWeight.bold,
@@ -548,7 +562,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 const Spacer(),
                                 Text(
                                   'Add Spend',
-                                  style: GoogleFonts.spaceGrotesk(
+                                  style: AppFonts.spaceGrotesk(
                                     color: Colors.white,
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
@@ -557,7 +571,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 const SizedBox(height: 2),
                                 Text(
                                   'LOG REGULAR DEBIT',
-                                  style: GoogleFonts.spaceGrotesk(
+                                  style: AppFonts.spaceGrotesk(
                                     color: Colors.white70,
                                     fontSize: 9,
                                     fontWeight: FontWeight.bold,
@@ -604,7 +618,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             children: [
                               Text(
                                 'Manual Transaction Sync',
-                                style: GoogleFonts.spaceGrotesk(
+                                style: AppFonts.spaceGrotesk(
                                   color: Colors.white,
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
@@ -613,7 +627,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               const SizedBox(height: 2),
                               Text(
                                 autoSyncSubtext,
-                                style: GoogleFonts.workSans(
+                                style: AppFonts.workSans(
                                   color: const Color(0xFFA0A0A0),
                                   fontSize: 11,
                                 ),
@@ -671,7 +685,7 @@ class _LiveScrollingSpendTileState extends State<LiveScrollingSpendTile> {
 
   void _startAutoScroll() {
     _timer = Timer.periodic(const Duration(milliseconds: 3500), (timer) {
-      if (!mounted || widget.items.isEmpty) return;
+      if (!mounted || widget.items.isEmpty || !_pageController.hasClients) return;
       final nextIndex = (_currentIndex + 1) % widget.items.length;
       _pageController.animateToPage(
         nextIndex,
@@ -711,11 +725,11 @@ class _LiveScrollingSpendTileState extends State<LiveScrollingSpendTile> {
                       const SizedBox(width: 6),
                       Text(
                         'ACTIVE CYCLE SPENDS',
-                        style: GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                        style: AppFonts.spaceGrotesk(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
-                  Text('0 TOTAL', style: GoogleFonts.spaceGrotesk(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.bold)),
+                  Text('0 TOTAL', style: AppFonts.spaceGrotesk(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.bold)),
                 ],
               ),
               const SizedBox(height: 12),
@@ -748,7 +762,7 @@ class _LiveScrollingSpendTileState extends State<LiveScrollingSpendTile> {
                     const SizedBox(width: 6),
                     Text(
                       'ACTIVE CYCLE SPENDS',
-                      style: GoogleFonts.spaceGrotesk(
+                      style: AppFonts.spaceGrotesk(
                         color: Colors.white,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
@@ -765,7 +779,7 @@ class _LiveScrollingSpendTileState extends State<LiveScrollingSpendTile> {
                   ),
                   child: Text(
                     '${widget.items.length} TOTAL',
-                    style: GoogleFonts.spaceGrotesk(
+                    style: AppFonts.spaceGrotesk(
                       color: Colors.white,
                       fontSize: 9,
                       fontWeight: FontWeight.bold,
@@ -817,7 +831,7 @@ class _LiveScrollingSpendTileState extends State<LiveScrollingSpendTile> {
                                   item.title,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.spaceGrotesk(
+                                  style: AppFonts.spaceGrotesk(
                                     color: Colors.white,
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
@@ -826,7 +840,7 @@ class _LiveScrollingSpendTileState extends State<LiveScrollingSpendTile> {
                                 const SizedBox(height: 2),
                                 Text(
                                   '${card.cardName} • ${item.category}',
-                                  style: GoogleFonts.workSans(
+                                  style: AppFonts.workSans(
                                     color: Colors.white70,
                                     fontSize: 11,
                                   ),
@@ -839,7 +853,7 @@ class _LiveScrollingSpendTileState extends State<LiveScrollingSpendTile> {
                             children: [
                               AnimatedCounterText(
                                 value: item.amount,
-                                style: GoogleFonts.spaceGrotesk(
+                                style: AppFonts.spaceGrotesk(
                                   color: Colors.white,
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
@@ -847,7 +861,7 @@ class _LiveScrollingSpendTileState extends State<LiveScrollingSpendTile> {
                               ),
                               Text(
                                 Formatters.formatDateShort(item.date).toUpperCase(),
-                                style: GoogleFonts.spaceGrotesk(
+                                style: AppFonts.spaceGrotesk(
                                   color: Colors.white70,
                                   fontSize: 8,
                                   fontWeight: FontWeight.bold,
@@ -871,7 +885,7 @@ class _LiveScrollingSpendTileState extends State<LiveScrollingSpendTile> {
               children: [
                 Text(
                   'tap to view full cycle ledger →',
-                  style: GoogleFonts.workSans(
+                  style: AppFonts.workSans(
                     color: Colors.white70,
                     fontSize: 11,
                     decoration: TextDecoration.underline,
@@ -971,14 +985,14 @@ class _LiveScrollingCardTileState extends State<LiveScrollingCardTile> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: const BoxDecoration(color: Colors.black26, borderRadius: BorderRadius.zero),
-                    child: Text('0 DAYS', style: GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)),
+                    child: Text('0 DAYS', style: AppFonts.spaceGrotesk(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)),
                   ),
                 ],
               ),
               const SizedBox(height: 6),
-              Text('0% USED', style: GoogleFonts.spaceGrotesk(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.bold)),
+              Text('0% USED', style: AppFonts.spaceGrotesk(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.bold)),
               const SizedBox(height: 2),
-              Text('No Cards', style: GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
+              Text('No Cards', style: AppFonts.spaceGrotesk(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
             ],
           ),
         ),
@@ -1026,33 +1040,33 @@ class _LiveScrollingCardTileState extends State<LiveScrollingCardTile> {
                       decoration: const BoxDecoration(color: Colors.black26, borderRadius: BorderRadius.zero),
                       child: Text(
                         '${cycle.daysRemaining} DAYS',
-                        style: GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                        style: AppFonts.spaceGrotesk(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 6),
-                Text('$percentVal% USED', style: GoogleFonts.spaceGrotesk(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.bold)),
+                Text('$percentVal% USED', style: AppFonts.spaceGrotesk(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 2),
                 Text(
                   '${card.bank} ${card.cardName}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                  style: AppFonts.spaceGrotesk(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
                 ),
                 Text(
                   '${Formatters.formatDateShort(cycle.startDate)} - ${Formatters.formatDateShort(cycle.endDate)}',
-                  style: GoogleFonts.workSans(color: Colors.white70, fontSize: 11),
+                  style: AppFonts.workSans(color: Colors.white70, fontSize: 11),
                 ),
                 const Spacer(),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('SAFE VELOCITY', style: GoogleFonts.spaceGrotesk(color: Colors.white70, fontSize: 8, fontWeight: FontWeight.bold)),
+                    Text('SAFE VELOCITY', style: AppFonts.spaceGrotesk(color: Colors.white70, fontSize: 8, fontWeight: FontWeight.bold)),
                     AnimatedCounterText(
                       value: safeDaily,
                       prefix: '₹',
-                      style: GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                      style: AppFonts.spaceGrotesk(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),

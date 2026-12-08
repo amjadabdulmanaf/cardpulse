@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 import '../models/credit_card.dart';
 import '../models/emi.dart';
 import '../models/transaction.dart';
@@ -126,7 +126,8 @@ class NotificationsHelper {
     return notifications;
   }
 
-  static void showNotificationsSheet({
+  /// Completes when the sheet is closed, so callers can refresh their alert badge.
+  static Future<void> showNotificationsSheet({
     required BuildContext context,
     StorageService? storageService,
     required List<CreditCard> cards,
@@ -145,7 +146,7 @@ class NotificationsHelper {
 
     if (!context.mounted) return;
 
-    showModalBottomSheet(
+    await showModalBottomSheet<void>(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
@@ -193,7 +194,7 @@ class NotificationsHelper {
                         const SizedBox(width: 10),
                         Text(
                           'NOTIFICATIONS & ALERTS',
-                          style: GoogleFonts.spaceGrotesk(
+                          style: AppFonts.spaceGrotesk(
                             color: Colors.white,
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
@@ -209,7 +210,7 @@ class NotificationsHelper {
                           ),
                           child: Text(
                             '${notifications.length}',
-                            style: GoogleFonts.spaceGrotesk(
+                            style: AppFonts.spaceGrotesk(
                               color: const Color(0xFF0078D7),
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
@@ -244,12 +245,12 @@ class NotificationsHelper {
                                 const SizedBox(height: 8),
                                 Text(
                                   'No Active Notifications',
-                                  style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                                  style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   'All alerts cleared or card budgets healthy.',
-                                  style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12),
+                                  style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12),
                                 ),
                               ],
                             ),
@@ -323,7 +324,7 @@ class NotificationsHelper {
                                         children: [
                                           Text(
                                             item.title,
-                                            style: GoogleFonts.spaceGrotesk(
+                                            style: AppFonts.spaceGrotesk(
                                               color: Colors.white,
                                               fontWeight: FontWeight.bold,
                                               fontSize: 13,
@@ -332,7 +333,7 @@ class NotificationsHelper {
                                           const SizedBox(height: 3),
                                           Text(
                                             item.subtitle,
-                                            style: GoogleFonts.workSans(
+                                            style: AppFonts.workSans(
                                               color: const Color(0xFFA0A0A0),
                                               fontSize: 11,
                                               height: 1.3,

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 import '../models/credit_card.dart';
 import '../models/transaction.dart';
 import '../services/sms_service.dart';
@@ -39,51 +39,48 @@ class _SmsScannerSheetState extends State<SmsScannerSheet> {
     _scan();
   }
 
-  bool _isDuplicate(ParsedSmsTransaction parsed) {
-    return widget.existingTransactions.any((tx) {
-      if (tx.rawSms != null && tx.rawSms == parsed.rawBody) return true;
-      final sameCard = tx.cardId == parsed.matchedCardId;
-      final sameAmount = (tx.amount - parsed.amount).abs() < 0.01;
-      final sameTitle = tx.title.toLowerCase().trim() == parsed.merchant.toLowerCase().trim();
-      final sameDay = tx.date.year == parsed.date.year &&
-          tx.date.month == parsed.date.month &&
-          tx.date.day == parsed.date.day;
-      return sameCard && sameAmount && sameTitle && sameDay;
-    });
-  }
-
   Future<void> _scan() async {
     setState(() {
       _isLoading = true;
     });
 
     final results = await SmsService.fetchAndParseSms(widget.cards);
+    if (!mounted) return;
+
+    // Build lookup sets once (O(n)) instead of scanning every transaction per message.
+    final existingBodies = <String>{};
+    final existingKeys = <String>{};
+    for (final tx in widget.existingTransactions) {
+      if (tx.rawSms != null && tx.rawSms!.isNotEmpty) existingBodies.add(tx.rawSms!);
+      existingKeys.add(_dupKey(tx.cardId, tx.amount, tx.title, tx.date));
+    }
 
     final Set<int> selected = {};
     final Set<int> synced = {};
     final Set<int> deleted = {};
+    final storage = widget.storageService;
 
     for (int i = 0; i < results.length; i++) {
       final p = results[i];
-      bool isDeleted = false;
-      if (widget.storageService != null) {
-        isDeleted = await widget.storageService!.isTransactionDeleted(
-          rawSms: p.rawBody,
-          cardId: p.matchedCardId,
-          amount: p.amount,
-          date: p.date,
-        );
-      }
+      final isDup = existingBodies.contains(p.rawBody) ||
+          existingKeys.contains(_dupKey(p.matchedCardId, p.amount, p.merchant, p.date));
 
-      if (_isDuplicate(p)) {
+      if (isDup) {
         synced.add(i);
-      } else if (isDeleted) {
+      } else if (storage != null &&
+          await storage.isTransactionDeleted(
+            rawSms: p.rawBody,
+            cardId: p.matchedCardId,
+            amount: p.amount,
+            date: p.date,
+          )) {
         deleted.add(i);
       } else {
         selected.add(i);
       }
     }
 
+    if (!mounted) return;
     setState(() {
       _parsedList = results;
       _isLoading = false;
@@ -93,13 +90,16 @@ class _SmsScannerSheetState extends State<SmsScannerSheet> {
     });
   }
 
+  static String _dupKey(String cardId, double amount, String title, DateTime date) =>
+      '${cardId}_${(amount * 100).round()}_${title.toLowerCase().trim()}_${date.year}_${date.month}_${date.day}';
+
   void _importSelected() {
     final List<TransactionItem> imported = [];
     for (final index in _selectedIndices) {
       if (index < _parsedList.length) {
         final item = _parsedList[index];
         imported.add(TransactionItem(
-          id: '${item.date.millisecondsSinceEpoch}_$index',
+          id: 'sms_${item.cardLast4}_${item.date.millisecondsSinceEpoch}_${item.amount.toInt()}_${item.rawBody.hashCode}',
           cardId: item.matchedCardId,
           title: item.merchant,
           amount: item.amount,
@@ -149,7 +149,7 @@ class _SmsScannerSheetState extends State<SmsScannerSheet> {
                   const SizedBox(width: 10),
                   Text(
                     'FETCH SPENDS FROM SMS',
-                    style: GoogleFonts.spaceGrotesk(
+                    style: AppFonts.spaceGrotesk(
                       color: Colors.white,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -168,7 +168,7 @@ class _SmsScannerSheetState extends State<SmsScannerSheet> {
           const SizedBox(height: 4),
           Text(
             'Scans bank SMS inbox offline on-device. Deduplicates existing spends.',
-            style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11),
+            style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11),
           ),
 
           const SizedBox(height: 14),
@@ -182,7 +182,7 @@ class _SmsScannerSheetState extends State<SmsScannerSheet> {
                       children: [
                         const CircularProgressIndicator(color: Color(0xFF0078D7)),
                         const SizedBox(height: 16),
-                        Text('Scanning SMS inbox offline on-device...', style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold)),
+                        Text('Scanning SMS inbox offline on-device...', style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold)),
                       ],
                     ),
                   )
@@ -195,12 +195,12 @@ class _SmsScannerSheetState extends State<SmsScannerSheet> {
                             const SizedBox(height: 12),
                             Text(
                               'No New Spends Found in SMS',
-                              style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                              style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
                             ),
                             const SizedBox(height: 6),
                             Text(
                               'All financial SMS debits in active cycle are already synced.',
-                              style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12),
+                              style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12),
                             ),
                             const SizedBox(height: 16),
                             ElevatedButton.icon(
@@ -212,7 +212,7 @@ class _SmsScannerSheetState extends State<SmsScannerSheet> {
                                 shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                               ),
                               icon: const Icon(Icons.refresh, size: 16),
-                              label: Text('RETRY SCAN', style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold)),
+                              label: Text('RETRY SCAN', style: AppFonts.spaceGrotesk(fontWeight: FontWeight.bold)),
                             ),
                           ],
                         ),
@@ -225,7 +225,7 @@ class _SmsScannerSheetState extends State<SmsScannerSheet> {
                             children: [
                               Text(
                                 '${_parsedList.length} Detected (${_selectedIndices.length} New)',
-                                style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                                style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                               ),
                               GestureDetector(
                                 onTap: () {
@@ -245,7 +245,7 @@ class _SmsScannerSheetState extends State<SmsScannerSheet> {
                                   _selectedIndices.length == _parsedList.length - (_syncedIndices.length + _deletedIndices.length)
                                       ? 'DESELECT ALL'
                                       : 'SELECT NEW',
-                                  style: GoogleFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontWeight: FontWeight.bold, fontSize: 12),
+                                  style: AppFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontWeight: FontWeight.bold, fontSize: 12),
                                 ),
                               ),
                             ],
@@ -295,7 +295,7 @@ class _SmsScannerSheetState extends State<SmsScannerSheet> {
                                           Expanded(
                                             child: Text(
                                               item.merchant,
-                                              style: GoogleFonts.spaceGrotesk(
+                                              style: AppFonts.spaceGrotesk(
                                                 color: isDisabled ? const Color(0xFFA0A0A0) : Colors.white,
                                                 fontWeight: FontWeight.bold,
                                                 fontSize: 14,
@@ -305,7 +305,7 @@ class _SmsScannerSheetState extends State<SmsScannerSheet> {
                                           AnimatedCounterText(
                                             value: item.amount,
                                             delayMs: (index * 60) + 120,
-                                            style: GoogleFonts.spaceGrotesk(
+                                            style: AppFonts.spaceGrotesk(
                                               fontWeight: FontWeight.bold,
                                               color: isDisabled ? const Color(0xFFA0A0A0) : const Color(0xFF0078D7),
                                             ),
@@ -317,7 +317,7 @@ class _SmsScannerSheetState extends State<SmsScannerSheet> {
                                         children: [
                                           Text(
                                             '${card.cardName} (••${card.last4}) • ${Formatters.formatDateShort(item.date)}',
-                                            style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11),
+                                            style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11),
                                           ),
                                           if (isSynced)
                                             Container(
@@ -328,7 +328,7 @@ class _SmsScannerSheetState extends State<SmsScannerSheet> {
                                               ),
                                               child: Text(
                                                 'SYNCED',
-                                                style: GoogleFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 9, fontWeight: FontWeight.bold),
+                                                style: AppFonts.spaceGrotesk(color: const Color(0xFFA0A0A0), fontSize: 9, fontWeight: FontWeight.bold),
                                               ),
                                             )
                                           else if (isDeleted)
@@ -340,7 +340,7 @@ class _SmsScannerSheetState extends State<SmsScannerSheet> {
                                               ),
                                               child: Text(
                                                 'DELETED',
-                                                style: GoogleFonts.spaceGrotesk(color: const Color(0xFFB91C1C), fontSize: 9, fontWeight: FontWeight.bold),
+                                                style: AppFonts.spaceGrotesk(color: const Color(0xFFB91C1C), fontSize: 9, fontWeight: FontWeight.bold),
                                               ),
                                             ),
                                         ],
@@ -375,7 +375,7 @@ class _SmsScannerSheetState extends State<SmsScannerSheet> {
                   icon: const Icon(Icons.download, size: 18),
                   label: Text(
                     'IMPORT ${_selectedIndices.length} NEW TRANSACTIONS',
-                    style: GoogleFonts.spaceGrotesk(fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+                    style: AppFonts.spaceGrotesk(fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 0.8),
                   ),
                 ),
               ),

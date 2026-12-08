@@ -31,18 +31,25 @@ android {
         versionName = flutter.versionName
     }
 
+    // Release signing is read from android/key.properties (git-ignored). Never hard-code
+    // keystore passwords in source. Without key.properties, release builds fall back to the
+    // debug key so `flutter run --release` still works locally (not uploadable to Play).
+    val hasReleaseKeystore = keystorePropertiesFile.exists()
+
     signingConfigs {
-        create("release") {
-            keyAlias = keystoreProperties.getProperty("keyAlias") ?: "cardpulse"
-            keyPassword = keystoreProperties.getProperty("keyPassword") ?: "CardPulseVault2026SecureKey9824"
-            storeFile = file(keystoreProperties.getProperty("storeFile") ?: "release.jks")
-            storePassword = keystoreProperties.getProperty("storePassword") ?: "CardPulseVault2026SecureKey9824"
+        if (hasReleaseKeystore) {
+            create("release") {
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+            }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName(if (hasReleaseKeystore) "release" else "debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

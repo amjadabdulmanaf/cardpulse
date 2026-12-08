@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'app_fonts.dart';
 
 class MacLikePageTransitionBuilder extends PageTransitionsBuilder {
   const MacLikePageTransitionBuilder();
@@ -49,7 +49,11 @@ class AppTheme {
   static const Color textPlatinum = Color(0xFFF8FAFC);
   static const Color textMuted = Color(0xFFA0A0A0);
 
-  static ThemeData get darkTheme {
+  /// Built once and reused: a getter would rebuild the whole ThemeData (and every
+  /// text style) each time MaterialApp rebuilds.
+  static final ThemeData darkTheme = _buildDarkTheme();
+
+  static ThemeData _buildDarkTheme() {
     final baseTextTheme = ThemeData.dark().textTheme;
 
     return ThemeData.dark().copyWith(
@@ -63,31 +67,31 @@ class AppTheme {
         onSurface: textPlatinum,
         outline: borderMetallic,
       ),
-      textTheme: GoogleFonts.workSansTextTheme(baseTextTheme).copyWith(
+      textTheme: AppFonts.workSansTextTheme(baseTextTheme).copyWith(
         // Headlines -> Space Grotesk
-        headlineLarge: GoogleFonts.spaceGrotesk(textStyle: baseTextTheme.headlineLarge?.copyWith(color: textPlatinum, fontWeight: FontWeight.bold)),
-        headlineMedium: GoogleFonts.spaceGrotesk(textStyle: baseTextTheme.headlineMedium?.copyWith(color: textPlatinum, fontWeight: FontWeight.bold)),
-        headlineSmall: GoogleFonts.spaceGrotesk(textStyle: baseTextTheme.headlineSmall?.copyWith(color: textPlatinum, fontWeight: FontWeight.bold)),
-        titleLarge: GoogleFonts.spaceGrotesk(textStyle: baseTextTheme.titleLarge?.copyWith(color: textPlatinum, fontWeight: FontWeight.bold)),
-        titleMedium: GoogleFonts.spaceGrotesk(textStyle: baseTextTheme.titleMedium?.copyWith(color: textPlatinum, fontWeight: FontWeight.bold)),
-        titleSmall: GoogleFonts.spaceGrotesk(textStyle: baseTextTheme.titleSmall?.copyWith(color: textPlatinum, fontWeight: FontWeight.w600)),
+        headlineLarge: AppFonts.spaceGrotesk(textStyle: baseTextTheme.headlineLarge?.copyWith(color: textPlatinum, fontWeight: FontWeight.bold)),
+        headlineMedium: AppFonts.spaceGrotesk(textStyle: baseTextTheme.headlineMedium?.copyWith(color: textPlatinum, fontWeight: FontWeight.bold)),
+        headlineSmall: AppFonts.spaceGrotesk(textStyle: baseTextTheme.headlineSmall?.copyWith(color: textPlatinum, fontWeight: FontWeight.bold)),
+        titleLarge: AppFonts.spaceGrotesk(textStyle: baseTextTheme.titleLarge?.copyWith(color: textPlatinum, fontWeight: FontWeight.bold)),
+        titleMedium: AppFonts.spaceGrotesk(textStyle: baseTextTheme.titleMedium?.copyWith(color: textPlatinum, fontWeight: FontWeight.bold)),
+        titleSmall: AppFonts.spaceGrotesk(textStyle: baseTextTheme.titleSmall?.copyWith(color: textPlatinum, fontWeight: FontWeight.w600)),
 
         // Body -> Work Sans
-        bodyLarge: GoogleFonts.workSans(textStyle: baseTextTheme.bodyLarge?.copyWith(color: textPlatinum)),
-        bodyMedium: GoogleFonts.workSans(textStyle: baseTextTheme.bodyMedium?.copyWith(color: textPlatinum)),
-        bodySmall: GoogleFonts.workSans(textStyle: baseTextTheme.bodySmall?.copyWith(color: textMuted)),
+        bodyLarge: AppFonts.workSans(textStyle: baseTextTheme.bodyLarge?.copyWith(color: textPlatinum)),
+        bodyMedium: AppFonts.workSans(textStyle: baseTextTheme.bodyMedium?.copyWith(color: textPlatinum)),
+        bodySmall: AppFonts.workSans(textStyle: baseTextTheme.bodySmall?.copyWith(color: textMuted)),
 
         // Labels -> Space Grotesk
-        labelLarge: GoogleFonts.spaceGrotesk(textStyle: baseTextTheme.labelLarge?.copyWith(color: textPlatinum, fontWeight: FontWeight.bold)),
-        labelMedium: GoogleFonts.spaceGrotesk(textStyle: baseTextTheme.labelMedium?.copyWith(color: textMuted, fontWeight: FontWeight.bold)),
-        labelSmall: GoogleFonts.spaceGrotesk(textStyle: baseTextTheme.labelSmall?.copyWith(color: textMuted)),
+        labelLarge: AppFonts.spaceGrotesk(textStyle: baseTextTheme.labelLarge?.copyWith(color: textPlatinum, fontWeight: FontWeight.bold)),
+        labelMedium: AppFonts.spaceGrotesk(textStyle: baseTextTheme.labelMedium?.copyWith(color: textMuted, fontWeight: FontWeight.bold)),
+        labelSmall: AppFonts.spaceGrotesk(textStyle: baseTextTheme.labelSmall?.copyWith(color: textMuted)),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: neutralObsidian,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: GoogleFonts.spaceGrotesk(
+        titleTextStyle: AppFonts.spaceGrotesk(
           color: textPlatinum,
           fontSize: 18,
           fontWeight: FontWeight.bold,

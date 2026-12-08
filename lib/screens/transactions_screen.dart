@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 import '../models/credit_card.dart';
 import '../models/emi.dart';
 import '../models/transaction.dart';
@@ -83,11 +83,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           children: [
                             Text(
                               tx.title,
-                              style: GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                              style: AppFonts.spaceGrotesk(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                             ),
                             AnimatedCounterText(
                               value: tx.amount,
-                              style: GoogleFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontSize: 14, fontWeight: FontWeight.bold),
+                              style: AppFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontSize: 14, fontWeight: FontWeight.bold),
                             ),
                           ],
                         ),
@@ -100,7 +100,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 
                     const SizedBox(height: 16),
 
-                    Text('Who is this spend for?', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12, fontWeight: FontWeight.w600)),
+                    Text('Who is this spend for?', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 8),
 
                     Row(
@@ -121,7 +121,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                   const SizedBox(width: 6),
                                   Text(
                                     'Mine (Self)',
-                                    style: GoogleFonts.spaceGrotesk(
+                                    style: AppFonts.spaceGrotesk(
                                       color: Colors.white,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13,
@@ -149,7 +149,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                   const SizedBox(width: 6),
                                   Text(
                                     "Other's Spend",
-                                    style: GoogleFonts.spaceGrotesk(
+                                    style: AppFonts.spaceGrotesk(
                                       color: Colors.white,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13,
@@ -165,11 +165,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 
                     if (isOthers) ...[
                       const SizedBox(height: 14),
-                      Text('Person / Beneficiary Name', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12, fontWeight: FontWeight.w600)),
+                      Text('Person / Beneficiary Name', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 6),
                       TextField(
                         controller: personController,
-                        style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold),
+                        style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold),
                         decoration: const InputDecoration(
                           hintText: 'e.g. Rahul, Mom, Colleague',
                           hintStyle: TextStyle(color: Color(0xFFA0A0A0)),
@@ -180,11 +180,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      Text('Purpose / Note', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12, fontWeight: FontWeight.w600)),
+                      Text('Purpose / Note', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 6),
                       TextField(
                         controller: purposeController,
-                        style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold),
+                        style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold),
                         decoration: const InputDecoration(
                           hintText: 'e.g. Team Dinner, Gift, Shared Ticket',
                           hintStyle: TextStyle(color: Color(0xFFA0A0A0)),
@@ -209,7 +209,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                         ),
                         icon: const Icon(Icons.check, size: 18),
-                        label: Text('SAVE ATTRIBUTION', style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold, fontSize: 14)),
+                        label: Text('SAVE ATTRIBUTION', style: AppFonts.spaceGrotesk(fontWeight: FontWeight.bold, fontSize: 14)),
                         onPressed: () {
                           final updatedTx = tx.copyWith(
                             isOthersSpend: isOthers,
@@ -241,8 +241,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         );
       },
     ).whenComplete(() {
-      personController.dispose();
-      purposeController.dispose();
+      // Dispose after the sheet's exit animation; disposing immediately can throw
+      // "TextEditingController was used after being disposed" while it animates out.
+      Future.delayed(const Duration(milliseconds: 400), () {
+        personController.dispose();
+        purposeController.dispose();
+      });
     });
   }
 
@@ -251,23 +255,26 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final allList = <TransactionItem>[...widget.transactions];
     final now = DateTime.now();
 
+    // O(1) lookups instead of a linear firstWhere per row / per filter check.
+    final cardsById = <String, CreditCard>{for (final c in widget.cards) c.id: c};
+    final emisById = <String, EmiItem>{for (final e in widget.emis) e.id: e};
+    EmiType? emiTypeOf(TransactionItem t) =>
+        (t.isEmi && t.emiId != null) ? emisById[t.emiId]?.type : null;
+
     for (final emi in widget.emis) {
-      final card = widget.cards.firstWhere(
-        (c) => c.id == emi.cardId,
-        orElse: () => CreditCard(
+      final card = cardsById[emi.cardId] ?? CreditCard(
           id: '',
           cardName: 'Card',
           bank: 'Bank',
           last4: '0000',
           monthlyLimit: 0,
           billGenerationDay: 15,
-        ),
-      );
+        );
       final cycle = CycleCalculator.getBillingCycle(card);
 
       for (final item in emi.schedule) {
         final isCurrentMonth = item.year == now.year && item.month == now.month;
-        final instDate = DateTime(item.year, item.month, card.billGenerationDay);
+        final instDate = CycleCalculator.billDateFor(item.year, item.month, card.billGenerationDay);
         final inCycle = cycle.containsDate(instDate) ||
             (item.year == cycle.startDate.year && item.month == cycle.startDate.month) ||
             (item.year == cycle.endDate.year && item.month == cycle.endDate.month);
@@ -279,7 +286,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             cardId: emi.cardId,
             title: emi.title,
             amount: item.amount,
-            date: DateTime(item.year, item.month, card.billGenerationDay),
+            date: CycleCalculator.billDateFor(item.year, item.month, card.billGenerationDay),
             category: 'EMI',
             isEmi: true,
             emiId: emi.id,
@@ -299,8 +306,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         final matchCategory = tx.category.toLowerCase().contains(query);
         final matchPerson = tx.personName?.toLowerCase().contains(query) ?? false;
         final matchPurpose = tx.purpose?.toLowerCase().contains(query) ?? false;
-        final card = widget.cards.firstWhere((c) => c.id == tx.cardId, orElse: () => widget.cards.first);
-        final matchCard = card.cardName.toLowerCase().contains(query) || card.last4.contains(query);
+        final card = cardsById[tx.cardId];
+        final matchCard = card != null &&
+            (card.cardName.toLowerCase().contains(query) || card.last4.contains(query));
         if (!matchTitle && !matchCategory && !matchCard && !matchPerson && !matchPurpose) return false;
       }
 
@@ -310,13 +318,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         case TransactionFilter.others:
           return tx.isOthersSpend && !tx.isEmi;
         case TransactionFilter.selfEmi:
-          if (!tx.isEmi || tx.emiId == null) return false;
-          final emi = widget.emis.firstWhere((e) => e.id == tx.emiId, orElse: () => widget.emis.first);
-          return emi.type == EmiType.self;
+          return emiTypeOf(tx) == EmiType.self;
         case TransactionFilter.othersEmi:
-          if (!tx.isEmi || tx.emiId == null) return false;
-          final emi = widget.emis.firstWhere((e) => e.id == tx.emiId, orElse: () => widget.emis.first);
-          return emi.type == EmiType.others;
+          return emiTypeOf(tx) == EmiType.others;
         case TransactionFilter.all:
           return true;
       }
@@ -365,7 +369,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                   const SizedBox(width: 8),
                   Text(
                     'Spends',
-                    style: GoogleFonts.spaceGrotesk(
+                    style: AppFonts.spaceGrotesk(
                       color: Colors.white,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -433,7 +437,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                             Expanded(
                               child: Text(
                                 'Auto-parsed from SMS inbox',
-                                style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
                               ),
                             ),
                             SizedBox(
@@ -448,7 +452,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                   shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                                 ),
                                 icon: const Icon(Icons.sync, size: 14),
-                                label: Text('SCAN INBOX', style: GoogleFonts.spaceGrotesk(fontSize: 10, fontWeight: FontWeight.bold)),
+                                label: Text('SCAN INBOX', style: AppFonts.spaceGrotesk(fontSize: 10, fontWeight: FontWeight.bold)),
                               ),
                             ),
                           ],
@@ -463,10 +467,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       delayMs: 80,
                       child: TextField(
                         onChanged: (v) => setState(() => _searchQuery = v),
-                        style: GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 14),
+                        style: AppFonts.spaceGrotesk(color: Colors.white, fontSize: 14),
                         decoration: InputDecoration(
                           hintText: 'Search merchant, person, card...',
-                          hintStyle: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 13),
+                          hintStyle: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 13),
                           prefixIcon: const Icon(Icons.search, color: Color(0xFFA0A0A0), size: 18),
                           isDense: true,
                           filled: true,
@@ -516,22 +520,14 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                             const SizedBox(width: 6),
                             _buildFilterChip(
                               label: 'Self EMI',
-                              count: allList.where((t) {
-                                if (!t.isEmi || t.emiId == null) return false;
-                                final emi = widget.emis.firstWhere((e) => e.id == t.emiId, orElse: () => widget.emis.first);
-                                return emi.type == EmiType.self;
-                              }).length,
+                              count: allList.where((t) => emiTypeOf(t) == EmiType.self).length,
                               filter: TransactionFilter.selfEmi,
                               color: const Color(0xFF0078D7),
                             ),
                             const SizedBox(width: 6),
                             _buildFilterChip(
                               label: 'Others EMI',
-                              count: allList.where((t) {
-                                if (!t.isEmi || t.emiId == null) return false;
-                                final emi = widget.emis.firstWhere((e) => e.id == t.emiId, orElse: () => widget.emis.first);
-                                return emi.type == EmiType.others;
-                              }).length,
+                              count: allList.where((t) => emiTypeOf(t) == EmiType.others).length,
                               filter: TransactionFilter.othersEmi,
                               color: const Color(0xFFF09609),
                             ),
@@ -557,9 +553,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                             children: [
                               const Icon(Icons.receipt_long_outlined, color: Color(0xFF0078D7), size: 36),
                               const SizedBox(height: 8),
-                              Text('No Spends or EMIs Found', style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold)),
+                              Text('No Spends or EMIs Found', style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold)),
                               const SizedBox(height: 4),
-                              Text('Scan SMS inbox or change filters to inspect spends.', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12)),
+                              Text('Scan SMS inbox or change filters to inspect spends.', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 12)),
                             ],
                           ),
                         ),
@@ -586,7 +582,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                     children: [
                                       Text(
                                         groupHeader,
-                                        style: GoogleFonts.spaceGrotesk(
+                                        style: AppFonts.spaceGrotesk(
                                           color: Colors.white,
                                           fontSize: 14,
                                           fontWeight: FontWeight.bold,
@@ -596,12 +592,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                         children: [
                                           Text(
                                             '${groupItems.length} Spends • ',
-                                            style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11),
+                                            style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11),
                                           ),
                                           AnimatedCounterText(
                                             value: groupTotal,
                                             delayMs: 300 + (groupIdx * 60),
-                                            style: GoogleFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontSize: 12, fontWeight: FontWeight.bold),
+                                            style: AppFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontSize: 12, fontWeight: FontWeight.bold),
                                           ),
                                         ],
                                       ),
@@ -615,24 +611,18 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                   itemCount: groupItems.length,
                                   itemBuilder: (context, itemIdx) {
                                     final tx = groupItems[itemIdx];
-                                    final card = widget.cards.firstWhere(
-                                      (c) => c.id == tx.cardId,
-                                      orElse: () => CreditCard(
-                                        id: '',
-                                        cardName: 'Credit Card',
-                                        bank: 'ICICI',
-                                        last4: '8910',
-                                        monthlyLimit: 0,
-                                        billGenerationDay: 15,
-                                      ),
-                                    );
+                                    final card = cardsById[tx.cardId] ??
+                                        CreditCard(
+                                          id: '',
+                                          cardName: 'Credit Card',
+                                          bank: 'Unknown',
+                                          last4: '----',
+                                          monthlyLimit: 0,
+                                          billGenerationDay: 15,
+                                        );
 
-                                    EmiItem? emi;
-                                    if (tx.isEmi && tx.emiId != null) {
-                                      try {
-                                        emi = widget.emis.firstWhere((e) => e.id == tx.emiId);
-                                      } catch (_) {}
-                                    }
+                                    final EmiItem? emi =
+                                        (tx.isEmi && tx.emiId != null) ? emisById[tx.emiId] : null;
 
                                     final isExpanded = _expandedSmsIds.contains(tx.id);
 
@@ -687,10 +677,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     EmiScheduleItem? scheduleItem;
     if (isEmi && emi != null) {
       if (tx.id.startsWith('emi_')) {
-        final parts = tx.id.split('_');
-        if (parts.length >= 3) {
-          instNum = int.tryParse(parts[2]) ?? 1;
-        }
+        // id format: emi_<emiId>_<installment>; take the last segment so ids containing '_' work.
+        instNum = int.tryParse(tx.id.substring(tx.id.lastIndexOf('_') + 1)) ?? 1;
       }
       try {
         scheduleItem = emi.schedule.firstWhere((s) => s.installmentNumber == instNum);
@@ -753,7 +741,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                 tx.title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.spaceGrotesk(
+                                style: AppFonts.spaceGrotesk(
                                   color: Colors.white,
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
@@ -770,7 +758,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                 ),
                                 child: Text(
                                   'EMI $instNum/${emi.schedule.length}',
-                                  style: GoogleFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontSize: 9, fontWeight: FontWeight.bold),
+                                  style: AppFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontSize: 9, fontWeight: FontWeight.bold),
                                 ),
                               ),
                             ],
@@ -783,18 +771,18 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           children: [
                             Text(
                               '${card.bank} •••• ${card.last4}',
-                              style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11),
+                              style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11),
                             ),
                             const Text(' • ', style: TextStyle(color: Color(0xFFA0A0A0), fontSize: 11)),
                             if (tx.isOthersSpend)
                               Text(
                                 '👤 ${tx.personName ?? "Others"}',
-                                style: GoogleFonts.spaceGrotesk(color: const Color(0xFFF09609), fontSize: 10, fontWeight: FontWeight.bold),
+                                style: AppFonts.spaceGrotesk(color: const Color(0xFFF09609), fontSize: 10, fontWeight: FontWeight.bold),
                               )
                             else
                               Text(
                                 tx.category,
-                                style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11),
+                                style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11),
                               ),
                           ],
                         ),
@@ -810,7 +798,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       AnimatedCounterText(
                         value: tx.amount,
                         delayMs: itemDelay,
-                        style: GoogleFonts.spaceGrotesk(
+                        style: AppFonts.spaceGrotesk(
                           color: Colors.white,
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -820,7 +808,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       if (isEmi && scheduleItem != null)
                         Text(
                           scheduleItem.isPaid ? 'PAID' : 'DUE',
-                          style: GoogleFonts.spaceGrotesk(
+                          style: AppFonts.spaceGrotesk(
                             color: scheduleItem.isPaid ? const Color(0xFF008A00) : const Color(0xFFF09609),
                             fontSize: 9,
                             fontWeight: FontWeight.bold,
@@ -831,13 +819,13 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           onTap: onToggleExpand,
                           child: Text(
                             isExpanded ? '▲ RAW SMS' : '▼ SMS PARSED',
-                            style: GoogleFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontSize: 9, fontWeight: FontWeight.bold),
+                            style: AppFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontSize: 9, fontWeight: FontWeight.bold),
                           ),
                         )
                       else
                         Text(
                           'SETTLED',
-                          style: GoogleFonts.spaceGrotesk(color: const Color(0xFF008A00), fontSize: 9, fontWeight: FontWeight.bold),
+                          style: AppFonts.spaceGrotesk(color: const Color(0xFF008A00), fontSize: 9, fontWeight: FontWeight.bold),
                         ),
                     ],
                   ),
@@ -852,7 +840,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 color: const Color(0xFF262626),
                 child: Text(
                   tx.rawSms ?? 'Raw SMS telemetry data parsed locally on device.',
-                  style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 10, height: 1.3),
+                  style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 10, height: 1.3),
                 ),
               ),
             ],
@@ -885,7 +873,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           children: [
             Text(
               label,
-              style: GoogleFonts.spaceGrotesk(
+              style: AppFonts.spaceGrotesk(
                 color: isSelected ? Colors.white : const Color(0xFFA0A0A0),
                 fontWeight: FontWeight.bold,
                 fontSize: 11,
@@ -894,7 +882,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             const SizedBox(width: 4),
             Text(
               '($count)',
-              style: GoogleFonts.spaceGrotesk(
+              style: AppFonts.spaceGrotesk(
                 color: isSelected ? Colors.white : const Color(0xFFA0A0A0),
                 fontSize: 10,
               ),

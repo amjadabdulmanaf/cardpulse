@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 import '../models/credit_card.dart';
 import '../models/transaction.dart';
 import '../utils/formatters.dart';
@@ -108,7 +108,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                       const SizedBox(width: 10),
                       Text(
                         'ADD SPEND TRANSACTION',
-                        style: GoogleFonts.spaceGrotesk(
+                        style: AppFonts.spaceGrotesk(
                           color: Colors.white,
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -131,7 +131,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Select Credit Card', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
+                    Text('Select Credit Card', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
@@ -150,7 +150,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                               value: card,
                               child: Text(
                                 '${card.bank} ${card.cardName} (••${card.last4})',
-                                style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold),
+                                style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold),
                               ),
                             );
                           }).toList(),
@@ -171,11 +171,11 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Merchant / Description', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
+                    Text('Merchant / Description', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _titleController,
-                      style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold),
+                      style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold),
                       decoration: const InputDecoration(
                         hintText: 'e.g. Amazon, Swiggy, Fuel Station',
                         hintStyle: TextStyle(color: Color(0xFFA0A0A0)),
@@ -203,14 +203,14 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Amount (₹)', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
+                          Text('Amount (₹)', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 6),
                           SizedBox(
                             height: 48,
                             child: TextFormField(
                               controller: _amountController,
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              style: GoogleFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontSize: 16, fontWeight: FontWeight.bold),
+                              style: AppFonts.spaceGrotesk(color: const Color(0xFF0078D7), fontSize: 16, fontWeight: FontWeight.bold),
                               decoration: const InputDecoration(
                                 prefixText: '₹ ',
                                 prefixStyle: TextStyle(color: Color(0xFF0078D7), fontSize: 16, fontWeight: FontWeight.bold),
@@ -234,7 +234,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Category', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
+                          Text('Category', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 6),
                           SizedBox(
                             height: 48,
@@ -251,7 +251,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                                   isExpanded: true,
                                   dropdownColor: const Color(0xFF1E1E1E),
                                   icon: const Icon(Icons.arrow_drop_down, color: Color(0xFF0078D7)),
-                                  style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                  style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
                                   items: _categories.map((cat) {
                                     return DropdownMenuItem(
                                       value: cat,
@@ -279,7 +279,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Transaction Date', style: GoogleFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
+                    Text('Transaction Date', style: AppFonts.workSans(color: const Color(0xFFA0A0A0), fontSize: 11, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
                     InkWell(
                       onTap: () async {
@@ -306,7 +306,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                           children: [
                             Text(
                               Formatters.formatDate(_selectedDate),
-                              style: GoogleFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold),
+                              style: AppFonts.spaceGrotesk(color: Colors.white, fontWeight: FontWeight.bold),
                             ),
                             const Icon(Icons.calendar_today_outlined, color: Color(0xFF0078D7), size: 18),
                           ],
@@ -336,7 +336,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                     icon: const Icon(Icons.check_rounded, size: 18),
                     label: Text(
                       'SAVE SPEND TRANSACTION',
-                      style: GoogleFonts.spaceGrotesk(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+                      style: AppFonts.spaceGrotesk(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.8),
                     ),
                   ),
                 ),
