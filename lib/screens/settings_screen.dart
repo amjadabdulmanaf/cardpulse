@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_fonts.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import '../models/credit_card.dart';
 import '../models/emi.dart';
 import '../models/transaction.dart';
@@ -50,10 +49,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _loadAppVersion() async {
     try {
-      final info = await PackageInfo.fromPlatform();
-      if (mounted) {
+      // Read from the Android package directly (replaces package_info_plus,
+      // which still applies the deprecated Kotlin Gradle Plugin).
+      final version = await const MethodChannel('com.pulse.card.cardpulse/app')
+          .invokeMethod<String>('getAppVersion');
+      if (mounted && version != null && version.isNotEmpty) {
         setState(() {
-          _appVersion = 'v${info.version}';
+          _appVersion = 'v$version';
         });
       }
     } catch (_) {}

@@ -16,7 +16,7 @@ plugins {
 android {
     namespace = "com.pulse.card.cardpulse"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = "28.2.13676358"
+    ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -68,10 +68,4 @@ kotlin {
 
 flutter {
     source = "../.."
-}
-
-tasks.whenTaskAdded {
-    if (name.contains("Strip") || name.contains("strip")) {
-        enabled = false
-    }
 }

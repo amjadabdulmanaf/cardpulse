@@ -2,6 +2,7 @@ package com.pulse.card.cardpulse
 
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import androidx.core.content.ContextCompat
@@ -13,6 +14,7 @@ import java.util.concurrent.Executors
 
 class MainActivity : FlutterActivity() {
     private val channelName = "com.pulse.card.cardpulse/sms"
+    private val appChannelName = "com.pulse.card.cardpulse/app"
 
     // Content-provider queries can take hundreds of ms on large inboxes, so they must never
     // run on the platform (UI) thread. A single worker also serialises overlapping scans.
@@ -21,6 +23,25 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        // App metadata (replaces the package_info_plus plugin).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, appChannelName).setMethodCallHandler { call, result ->
+            if (call.method == "getAppVersion") {
+                try {
+                    val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
+                    } else {
+                        @Suppress("DEPRECATION")
+                        packageManager.getPackageInfo(packageName, 0)
+                    }
+                    result.success(info.versionName ?: "")
+                } catch (e: Exception) {
+                    result.error("VERSION_ERROR", e.localizedMessage, null)
+                }
+            } else {
+                result.notImplemented()
+            }
+        }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName).setMethodCallHandler { call, result ->
             if (call.method != "getSmsMessages") {
